@@ -6,7 +6,8 @@ import { chromium } from "playwright-core";
 import fs from "node:fs";
 
 const [OUT, W = 1920, H = 1080] = process.argv.slice(2);
-const B = "https://gower-street-terminal-sg.onrender.com";
+// TOUR_BASE records from another server (e.g. a local preview of an undeployed version)
+const B = process.env.TOUR_BASE || "https://gower-street-terminal-sg.onrender.com";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -71,7 +72,9 @@ await zoomTo(null, 1); await sleep(900);
 
 caption("Every tanker, tracked live", "AIS ship positions on a nautical chart, with the shipping lanes outlined");
 await click('.rk-tile[data-z="HORMUZ"]'); await sleep(1300);
-await page.evaluate(() => window.GST.maps.HORMUZ.flyTo([26.45, 56.35], 9, { duration: 2.6 })); await sleep(3600);
+// The Cape route has the most ships on free AIS: show it, then glide in towards Cape Town
+await click("#p-bab .zone-tabs button[data-z=\"CAPE\"]"); await sleep(1200);
+await page.evaluate(() => window.GST.maps.CAPE.flyTo([-34.15, 18.55], 8.5, { duration: 2.4 })); await sleep(3400);
 
 caption("Alerts the moment something changes", "Ships going dark · GPS jamming · sanctioned tankers · transit collapses");
 await click('.sb-nav a[data-view="alerts"]'); await sleep(1200);

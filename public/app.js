@@ -409,7 +409,10 @@
       const liveOn = panel.querySelector(".livemap-btn")?.classList.contains("on");
       if (s.vessels === 0 && state.status.ais?.mode === "live" && !liveOn) {
         if (!ov) { ov = document.createElement("div"); ov.className = "map-empty"; maps.append(ov); }
-        ov.innerHTML = `<b>No ships received here right now</b><span>This map uses free AIS shore receivers, and there are few near ${ZNAME[z]}. Ships are almost certainly there; they just are not being heard.</span><button class="me-live">Show more ships (VesselFinder)</button>`;
+        const upMin = state.status.startedAt ? (Date.now() - Date.parse(state.status.startedAt)) / 60000 : 99;
+        ov.innerHTML = upMin < 15
+          ? `<span><b>Collecting ships.</b> The terminal restarted ${Math.max(1, Math.round(upMin))} min ago and this map fills in over the next few minutes.</span><button class="me-live">More ships</button>`
+          : `<span><b>No ships heard here right now.</b> Free AIS has few receivers near ${ZNAME[z]}, so ships here often go unheard.</span><button class="me-live">More ships</button>`;
       } else ov?.remove();
     }
     // Ship counts on every zone tab, so it's obvious where the ships are

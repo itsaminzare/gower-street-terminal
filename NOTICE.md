@@ -9,7 +9,9 @@ It uses the following third-party software, services and content. They are not c
 |---|---|---|---|
 | [Lightweight Charts](https://github.com/tradingview/lightweight-charts) v4.2.0 | TradingView, Inc. | Apache License 2.0 | Detailed price charts. The TradingView attribution logo shown on charts must be kept. |
 | [Leaflet](https://leafletjs.com) v1.9.4 | Volodymyr Agafonkin and contributors | BSD 2-Clause | Interactive maps |
-| [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) | Anthropic, PBC | MIT | AI desk analyst (optional Claude provider) |
+| [MapLibre GL JS](https://maplibre.org) v4.7.1 | MapLibre contributors | BSD 3-Clause | Draws the vector base map |
+| [maplibre-gl-leaflet](https://github.com/maplibre/maplibre-gl-leaflet) v0.0.22 | MapLibre contributors | ISC | Joins MapLibre and Leaflet |
+| [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) | Anthropic, PBC | MIT | AI analyst, chat and trade desk |
 | [Node.js](https://nodejs.org) | OpenJS Foundation | MIT | Server runtime |
 
 Apache 2.0 notice for Lightweight Charts: Copyright (c) TradingView, Inc. Licensed under the Apache License, Version 2.0; you may not use that component except in compliance with the License. A copy is available at http://www.apache.org/licenses/LICENSE-2.0.
@@ -18,8 +20,8 @@ Apache 2.0 notice for Lightweight Charts: Copyright (c) TradingView, Inc. Licens
 
 | Source | Owner | Terms |
 |---|---|---|
-| Base map tiles (World Dark Gray Canvas) | Esri, HERE, Garmin, © OpenStreetMap contributors | Esri terms of use; attribution shown on map |
-| Sea marks overlay | OpenSeaMap contributors | CC BY-SA 2.0; attribution shown on map |
+| Base map (vector tiles and the Positron style, recoloured) | OpenFreeMap, OpenMapTiles | OpenFreeMap terms; OpenMapTiles CC BY 4.0; attribution shown on map |
+| Fallback base map tiles (World Light Gray Canvas) | Esri, HERE, Garmin, © OpenStreetMap contributors | Esri terms of use; attribution shown on map |
 | Map data | © OpenStreetMap contributors | Open Database License (ODbL) |
 | AIS vessel positions | aisstream.io | aisstream.io terms of service |
 | Market prices and futures curves (delayed) | Yahoo Finance and the underlying exchanges | Yahoo terms of service; personal, non-commercial use |

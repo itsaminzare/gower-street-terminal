@@ -175,29 +175,29 @@
 <section class="page">
   <div class="kicker">04 · Live ships</div>
   <h2>Live ships</h2>
-  <div class="shot"><img src="img/app-ships.jpg" alt="" /></div>
-  <p class="cap">The Live ships page: one map per pair of waterways, with the shipping lanes outlined in green.</p>
+  <div class="shot crop"><img src="img/app-ships.jpg" alt="" style="height:84mm;object-position:50% 30%" /></div>
+  <p class="cap">The Live ships page: one map per pair of waterways, with each waterway outlined in green. Each map opens framed on its waterway and the ships around it.</p>
   <div class="two">
     <div>
       <h3>Two maps, four waterways</h3>
       <p>The left map shows the Strait of Hormuz or Suez; the right one Bab el-Mandeb or the Cape. Switch with the tabs above each map, which also show how many ships are tracked.</p>
-      <h3>Own map, Live map and Replay</h3>
-      <p><b>Own map</b> draws the terminal's own AIS data, so every ship on it feeds the alerts. <b>Live map</b> switches to VesselFinder's map: wider coverage, but their data, not used by the alerts. <b>Replay</b> plays back the last 24 hours with a time slider.</p>
+      <h3>Our map, More ships and Replay</h3>
+      <p>The maps show the terminal's own AIS data, so every ship on them feeds the alerts. <b>More ships</b> switches to VesselFinder's map: many more ships thanks to their wider coverage, but their data, not used by the alerts; <b>Our map</b> switches back. <b>Replay</b> plays back the last 24 hours with a time slider.</p>
     </div>
     <div>
       <h3>The key</h3>
       <table>
-        <tr><td>Orange arrow</td><td>Tanker, pointing where it is heading</td></tr>
-        <tr><td>Other arrows</td><td>Cargo, passenger, fishing, tug, other, or type not yet received</td></tr>
-        <tr><td>Diamond</td><td>Stationary ship</td></tr>
-        <tr><td>Magenta ring</td><td>On the US Treasury OFAC sanctions list</td></tr>
+        <tr><td>Amber hull</td><td>Tanker, pointing where it is heading, with a soft glow and its wake</td></tr>
+        <tr><td>Other hulls</td><td>Cargo (blue), passenger (purple), fishing (teal), tug (brown), other or type not yet received (grey)</td></tr>
+        <tr><td>Dot</td><td>Ship not moving</td></tr>
+        <tr><td>Pink ring</td><td>On the US Treasury OFAC sanctions list</td></tr>
         <tr><td>Cyan ring</td><td>Possible ship-to-ship transfer</td></tr>
-        <tr><td>Yellow ring</td><td>GPS position jump (jamming or spoofing)</td></tr>
-        <tr><td>Green outline</td><td>The watched waterway; the dashed line is the transit gate</td></tr>
+        <tr><td>Amber dashed ring</td><td>GPS position jump (jamming or spoofing)</td></tr>
+        <tr><td>Green outline</td><td>The watched waterway; the dotted line is the transit gate</td></tr>
       </table>
     </div>
   </div>
-  <div class="note"><b>Coverage.</b> Free AIS relies on shore receivers, so coverage inside the straits is thin, and ships can go dark on purpose. The terminal shows that gap rather than hiding it. Tick <b>Tankers only</b> to hide everything else.</div>
+  <div class="note"><b>Coverage.</b> Free AIS relies on shore receivers, so coverage inside the straits is thin, and ships can go dark on purpose. When a map receives no ships it says so and offers <b>More ships</b>. Tick <b>Tankers only</b> to hide everything else.</div>
   <div class="foot"><span>Gower Street Terminal · User manual</span><span>6</span></div>
 </section>
 
@@ -345,7 +345,7 @@
     <tr><td>Jump to a waterway</td><td>Click its card, or open Live ships and use the tabs above the maps.</td></tr>
     <tr><td>Find a ship from an alert</td><td>Click Show on map on the alert.</td></tr>
     <tr><td>Show only tankers</td><td>Tick Tankers only at the top right.</td></tr>
-    <tr><td>Use VesselFinder's map</td><td>Click Live map above a map.</td></tr>
+    <tr><td>See more ships</td><td>Click More ships above a map (VesselFinder's map).</td></tr>
     <tr><td>Replay the last 24 hours</td><td>Click Replay above a map.</td></tr>
     <tr><td>Chart a price</td><td>Click its price card.</td></tr>
     <tr><td>See the futures curve</td><td>Markets → Futures curve, or click the spreads line there.</td></tr>
@@ -379,7 +379,7 @@
   <h3>Limitations</h3>
   <p>Free AIS relies on shore receivers and covers little inside the straits; ships also go dark or spoof positions on purpose. Prices are delayed. Detections are leads to investigate, not confirmed events. The historical samples are small, and the AI may already know how past events ended, so the live paper record is the only fully unseen test.</p>
   <h3>Data sources</h3>
-  <p style="font-size:8.6pt">Yahoo Finance and CNBC (delayed prices) · IMF PortWatch (chokepoint transits) · aisstream.io (AIS) · US Treasury OFAC SDN list (sanctions) · named news outlets, Google News and Reddit (credited headlines) · official government and group channels · VesselFinder (embedded Live map) · Esri, GEBCO, NOAA and OpenSeaMap (map tiles) · US EIA and IEA (scenario defaults) · Anthropic Claude (analysis). Each is used under its provider's terms.</p>
+  <p style="font-size:8.6pt">Yahoo Finance and CNBC (delayed prices) · IMF PortWatch (chokepoint transits) · aisstream.io (AIS) · US Treasury OFAC SDN list (sanctions) · named news outlets, Google News and Reddit (credited headlines) · official government and group channels · VesselFinder (More ships map) · OpenFreeMap, OpenMapTiles and OpenStreetMap (map) · US EIA and IEA (scenario defaults) · Anthropic Claude (analysis). Each is used under its provider's terms.</p>
   <div class="foot"><span>Gower Street Terminal · User manual</span><span>15</span></div>
 </section>
 

@@ -58,7 +58,7 @@ It can also be downloaded inside the terminal from **User manual** at the bottom
 
 | | |
 |---|---|
-| **Ships** | Live AIS positions in four chokepoints, with tankers highlighted, 24-hour replay, transit counts and a VesselFinder view for areas the free feed cannot see |
+| **Ships** | Live AIS positions in four chokepoints, with tankers highlighted, 24-hour replay, transit counts, and VesselFinder's map ("More ships") for areas the free feed cannot see |
 | **Incidents** | Automatic alerts for distress signals, sudden stops in the lane, ships going dark, GPS jamming, OFAC-sanctioned vessels and suspected ship-to-ship transfers |
 | **Information** | Credited news from named outlets; official statements from the US, Iran, Israel, the Houthis, the Persian Gulf states, the UK and the UN, each labelled by side; social posts marked unverified |
 | **Markets** | Brent, WTI, products, gas, gold and tanker equities; futures curve and spreads; IMF PortWatch transit data; a disruption scenario calculator |
@@ -150,7 +150,7 @@ Copy `.env.example` to `.env` to add keys. All are optional; any panel without i
 
 ## Data sources
 
-Yahoo Finance and CNBC (delayed prices) · Binance Vision (CC BY-NC-SA 4.0; real-price windows in the kit's hidden test, not endorsed by Binance) · IMF PortWatch (chokepoint transits) · aisstream.io (AIS) · US Treasury OFAC SDN list (sanctions) · named news outlets, Google News and Reddit (headlines, credited) · VesselFinder (embedded map) · Esri and OpenSeaMap (map tiles) · Anthropic Claude (analysis). Each is used under its provider's terms; see [NOTICE.md](NOTICE.md).
+Yahoo Finance and CNBC (delayed prices) · Binance Vision (CC BY-NC-SA 4.0; real-price windows in the kit's hidden test, not endorsed by Binance) · IMF PortWatch (chokepoint transits) · aisstream.io (AIS) · US Treasury OFAC SDN list (sanctions) · named news outlets, Google News and Reddit (headlines, credited) · VesselFinder (More ships map) · OpenFreeMap, OpenMapTiles and OpenStreetMap (map) · Anthropic Claude (analysis). Each is used under its provider's terms; see [NOTICE.md](NOTICE.md).
 
 ## Limitations
 

@@ -41,12 +41,13 @@ nt.startNotify(env);
 an.startAnalyst(env);
 dk.startDesk(env);
 
+const STARTED = new Date().toISOString(); // ship positions are kept in memory, so they refill after a restart
 function status() {
   return { ais: ais.aisStatus, news: newsMod.newsStatus, official: off.officialStatus, social: social.socialStatus, prices: px.priceStatus,
     sanctions: sanctions.sanctionsStatus, flows: fl.flowsStatus, curve: { ok: !!cv.curve.updated, error: cv.curve.error, updated: cv.curve.updated },
     notify: { channels: nt.notifyStatus.channels, sent: nt.notifyStatus.sent, lastError: nt.notifyStatus.lastError, minSeverity: nt.notifyStatus.minSeverity },
     analyst: { enabled: an.analyst.enabled, running: an.analyst.running, error: an.analyst.error, lastRun: an.analyst.lastRun },
-    stats: ais.zoneStats(), serverTime: new Date().toISOString() };
+    stats: ais.zoneStats(), serverTime: new Date().toISOString(), startedAt: STARTED };
 }
 
 function snapshot() {

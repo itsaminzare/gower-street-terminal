@@ -11,7 +11,7 @@
   // A short "what's on this page" note for each page; dismissed per page, and brought back with the ? button
   const TIPS = {
     overview: "Start here. The line at the top says what matters right now. Each card rates one chokepoint (hover for the reasons, click to see its ships), and Claude's brief explains what is going on.",
-    ships: "Live ship positions. Orange arrows are tankers. Use the tabs above each map to switch waterway, More ships for VesselFinder's wider coverage, and Replay to play back the last 24 hours.",
+    ships: "Live ship positions. Amber markers are tankers. Use the tabs above each map to switch waterway, More ships for VesselFinder's wider coverage, and Replay to play back the last 24 hours.",
     alerts: "Everything the terminal has detected, newest first. Filter by severity or waterway; repeats are grouped. Hover an alert type to see what it means, and use Show on map to find the ship.",
     desk: "Claude proposes paper trades. Code prices each one and checks every risk limit, and nothing happens until you press Approve. Hover any number to see what it means.",
     markets: "Delayed prices for oil, gas, gold and tanker shares. Click a price for its full chart, or open one of the tools below.",
