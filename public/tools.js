@@ -4,7 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const { state, esc, hhmm } = window.GST;
   const LWC = window.LightweightCharts;
-  const AMBER = "#ffa028", BLUE = "#4fa3ff", MUTED = "#7a7a7a";
+  const AMBER = "#0e9f6e", BLUE = "#2563eb", MUTED = "#8a978f";
   let charts = [];
 
   function open(kind) {
@@ -24,10 +24,10 @@
 
   const baseChart = (el) => LWC.createChart(el, {
     autoSize: true,
-    layout: { background: { type: "solid", color: "#0a0a0a" }, textColor: "#9a9a9a", fontFamily: "Consolas, Menlo, monospace", fontSize: 10 },
-    grid: { vertLines: { color: "#151515" }, horzLines: { color: "#151515" } },
-    rightPriceScale: { borderColor: "#262626" },
-    timeScale: { borderColor: "#262626", rightOffset: 0, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+    layout: { background: { type: "solid", color: "#ffffff" }, textColor: "#6b7a72", fontFamily: "JetBrains Mono, Consolas, monospace", fontSize: 10 },
+    grid: { vertLines: { color: "#f0f3ef" }, horzLines: { color: "#f0f3ef" } },
+    rightPriceScale: { borderColor: "#e2e8e1" },
+    timeScale: { borderColor: "#e2e8e1", rightOffset: 0, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: true },
     crosshair: { mode: LWC.CrosshairMode.Magnet },
@@ -63,13 +63,13 @@
       const c = baseChart($(`#fc-${z}`)); charts.push(c);
       if (imf[z]?.days?.length) {
         const days = imf[z].days;
-        c.addHistogramSeries({ color: "rgba(255,160,40,0.45)", priceLineVisible: false, lastValueVisible: false })
+        c.addHistogramSeries({ color: "rgba(16,185,129,0.45)", priceLineVisible: false, lastValueVisible: false })
           .setData(days.map((x) => ({ time: x.date, value: x.tanker })));
         const ma = days.map((x, i) => ({ time: x.date, value: +(days.slice(Math.max(0, i - 6), i + 1).reduce((a, b) => a + b.tanker, 0) / Math.min(i + 1, 7)).toFixed(1) }));
         c.addLineSeries({ color: AMBER, lineWidth: 2, priceLineVisible: false }).setData(ma);
       } else {
         const data = ownDays.map((day) => ({ time: day, value: d.own[day]?.[z]?.tanker || 0 }));
-        c.addHistogramSeries({ color: "rgba(79,163,255,0.6)", priceLineVisible: false }).setData(data);
+        c.addHistogramSeries({ color: "rgba(37,99,235,0.55)", priceLineVisible: false }).setData(data);
         if (!data.length) $(`#fc-${z}`).insertAdjacentHTML("beforeend", `<div class="cm-msg">No data yet</div>`);
       }
       c.timeScale().fitContent();
@@ -102,9 +102,9 @@
     const y = (v) => pad.t + (1 - (v - mn) / (mx - mn)) * (H - pad.t - pad.b);
     const path = (arr, key) => arr.map((c, i) => (c[key] == null ? null : `${x(i)},${y(c[key])}`)).filter(Boolean).join(" ");
     const ticks = [];
-    for (let k = 0; k <= 5; k++) { const v = mn + ((mx - mn) * k) / 5; ticks.push(`<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1a1a1a"/><text x="${pad.l - 6}" y="${y(v) + 3}" text-anchor="end" fill="${MUTED}" font-size="10">${v.toFixed(0)}</text>`); }
+    for (let k = 0; k <= 5; k++) { const v = mn + ((mx - mn) * k) / 5; ticks.push(`<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef2ed"/><text x="${pad.l - 6}" y="${y(v) + 3}" text-anchor="end" fill="${MUTED}" font-size="10">${v.toFixed(0)}</text>`); }
     const labels = cv.brent.map((c, i) => (i % 2 === 0 ? `<text x="${x(i)}" y="${H - 12}" text-anchor="middle" fill="${MUTED}" font-size="10">${esc(c.label)}</text>` : "")).join("");
-    const dots = (arr, color) => arr.map((c, i) => `<circle cx="${x(i)}" cy="${y(c.price)}" r="${c.suspect ? 4 : 3}" fill="${c.suspect ? "#0a0a0a" : color}" stroke="${color}" stroke-width="1.5"/>`).join("");
+    const dots = (arr, color) => arr.map((c, i) => `<circle cx="${x(i)}" cy="${y(c.price)}" r="${c.suspect ? 4 : 3}" fill="${c.suspect ? "#ffffff" : color}" stroke="${color}" stroke-width="1.5"/>`).join("");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = `${ticks.join("")}${labels}<text x="12" y="${pad.t + 4}" fill="${MUTED}" font-size="10">$/bbl</text>
       <polyline points="${path(cv.brent, "monthAgo")}" fill="none" stroke="${AMBER}" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -191,11 +191,11 @@
         </div>
         <div class="sec">WATERFALL (mb/d)</div>
         <table class="tbl wf"><colgroup><col style="width:42%"><col style="width:70px"><col></colgroup>
-          <tr><td>Flow disrupted</td><td>${gross.toFixed(1)}</td><td>${bar(gross, gross, "#ff7a1a")}</td></tr>
+          <tr><td>Flow disrupted</td><td>${gross.toFixed(1)}</td><td>${bar(gross, gross, "#f97316")}</td></tr>
           ${bab ? `<tr><td>&nbsp; of which Bab el-Mandeb, rerouted via the Cape</td><td>−${bab.toFixed(1)}</td><td>${bar(bab, gross, BLUE)}</td></tr>` : ""}
-          ${hz ? `<tr><td>&nbsp; Hormuz bypass pipelines</td><td>−${bypass.toFixed(1)}</td><td>${bar(bypass, gross, "#3ad17a")}</td></tr>` : ""}
-          <tr><td>&nbsp; Strategic stock release</td><td>−${Math.min(stocks, lost).toFixed(1)}</td><td>${bar(Math.min(stocks, lost), gross, "#3ad17a")}</td></tr>
-          <tr class="tot"><td>Net shortfall</td><td>${net.toFixed(1)}</td><td>${bar(net, gross, "#ff3b3b")}</td></tr>
+          ${hz ? `<tr><td>&nbsp; Hormuz bypass pipelines</td><td>−${bypass.toFixed(1)}</td><td>${bar(bypass, gross, "#10b981")}</td></tr>` : ""}
+          <tr><td>&nbsp; Strategic stock release</td><td>−${Math.min(stocks, lost).toFixed(1)}</td><td>${bar(Math.min(stocks, lost), gross, "#10b981")}</td></tr>
+          <tr class="tot"><td>Net shortfall</td><td>${net.toFixed(1)}</td><td>${bar(net, gross, "#e5484d")}</td></tr>
         </table>
         <div class="sec">KNOCK-ON EFFECTS</div>
         <ul>

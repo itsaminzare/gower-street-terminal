@@ -50,12 +50,12 @@
       // with Esri's light reference labels on top and OpenSeaMap seamarks
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",
         { maxZoom: 13, maxNativeZoom: 13, className: "base-ocean", attribution: "Tiles © Esri, GEBCO, NOAA, Garmin, HERE · © OpenStreetMap" }).addTo(m);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, className: "base-labels" }).addTo(m);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, className: "base-labels" }).addTo(m);
       L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", { maxZoom: 14, opacity: 0.5, attribution: "OpenSeaMap" }).addTo(m);
       L.rectangle(z.box, { color: "#8a96a3", weight: 1, opacity: 0.6, dashArray: "4 4", fill: false, interactive: false }).addTo(m);
       // The waterway itself: crisp outline, faint fill, small label
       if (z.focus) {
-        L.polygon(z.focus.poly, { color: "#e8c547", weight: 1.75, opacity: 0.95, fillColor: "#e8c547", fillOpacity: 0.06, interactive: false }).addTo(m);
+        L.polygon(z.focus.poly, { color: "#0e9f6e", weight: 2, opacity: 0.9, fillColor: "#10b981", fillOpacity: 0.08, interactive: false }).addTo(m);
         // The waterway's name sits in a caption in the corner, not on the water where the ships are
         const cap = L.control({ position: "topright" });
         cap.onAdd = () => Object.assign(L.DomUtil.create("div", "map-caption"), { innerHTML: `<i></i>${esc(z.focus.label)}` });
@@ -67,7 +67,7 @@
         m._fit();
         m.on("resize", () => { if (!m._fitted || m.getZoom() < 4) m._fit(); });
       }
-      L.polyline(z.gate, { color: "#e8c547", weight: 1.5, opacity: 0.8, dashArray: "2 4" }).bindTooltip("Transit gate").addTo(m);
+      L.polyline(z.gate, { color: "#0e9f6e", weight: 1.5, opacity: 0.8, dashArray: "2 4" }).bindTooltip("Transit gate").addTo(m);
       for (const a of z.anchorages) L.circle([a.lat, a.lon], { radius: a.km * 1000, color: "#5f7d99", weight: 1, opacity: 0.6, fillOpacity: 0.03, dashArray: "2 3" }).bindTooltip(a.name).addTo(m);
       maps[z.id] = m;
       layers[z.id] = L.layerGroup().addTo(m);
@@ -90,7 +90,7 @@
         `<span>${sw(`<circle r="5.5" fill="none" stroke="${RING.sanctioned}" stroke-width="1.6"/>`)}Sanctioned</span>` +
         `<span>${sw(`<circle r="5.5" fill="none" stroke="${RING.sts}" stroke-width="1.6"/>`)}Ship-to-ship</span>` +
         `<span>${sw(`<circle r="5.5" fill="none" stroke="${RING.spoof}" stroke-width="1.4" stroke-dasharray="2 1.5"/>`)}GPS jump</span>` +
-        `<span>${sw(`<rect x="-6" y="-4" width="12" height="8" fill="#e8c547" fill-opacity=".12" stroke="#e8c547" stroke-width="1.2"/>`)}Key waterway</span>` +
+        `<span>${sw(`<rect x="-6" y="-4" width="12" height="8" fill="#10b981" fill-opacity=".12" stroke="#0e9f6e" stroke-width="1.2"/>`)}Key waterway</span>` +
         `<span>${sw(`<rect x="-6" y="-4" width="12" height="8" fill="none" stroke="#8a96a3" stroke-dasharray="2 2"/>`)}Watched area</span></div>` });
       legend.addTo(m);
     }
@@ -211,8 +211,8 @@
     const toPx = ([lat, lon]) => { const [x, y] = mercPx(lat, lon, zoom); return [W / 2 + (x - cx), H / 2 + (y - cy)]; };
     const pts = (arr) => arr.map((p) => toPx(p).map((n) => n.toFixed(1)).join(",")).join(" ");
     const [[a, b], [c, d]] = zone.box;
-    let html = `<polygon points="${pts([[a, b], [a, d], [c, d], [c, b]])}" fill="none" stroke="#c98a2a" stroke-width="2" stroke-dasharray="7 5"/>`;
-    if (zone.focus) html += `<polygon points="${pts(zone.focus.poly)}" fill="#ffd400" fill-opacity=".08" stroke="#ffd400" stroke-width="3"/>`;
+    let html = `<polygon points="${pts([[a, b], [a, d], [c, d], [c, b]])}" fill="none" stroke="#7b887f" stroke-width="2" stroke-dasharray="7 5"/>`;
+    if (zone.focus) html += `<polygon points="${pts(zone.focus.poly)}" fill="#10b981" fill-opacity=".08" stroke="#0e9f6e" stroke-width="3"/>`;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = html;
     // The name sits in a chip at the top of the map instead of on the water, where it could hit map text
@@ -280,8 +280,8 @@
   function popup(v) {
     const row = (k, val) => (val == null || val === "" ? "" : `<tr><td>${k}</td><td>${esc(val)}</td></tr>`);
     return `<b>${esc(v.name || "MMSI " + v.mmsi)}</b> <span class="muted">${esc(v.cls)}${v.type ? " (" + v.type + ")" : ""}</span>
-      ${v.incident ? `<div style="color:#ff6b6b;font-weight:bold">Incident: ${esc(v.incident)}</div>` : ""}
-      ${v.dark ? `<div style="color:#ffb000">AIS signal lost — last fix ${ago(v.lastSeen)} ago</div>` : ""}
+      ${v.incident ? `<div style="color:#d92d20;font-weight:600">Incident: ${esc(v.incident)}</div>` : ""}
+      ${v.dark ? `<div style="color:#b45309">AIS signal lost — last fix ${ago(v.lastSeen)} ago</div>` : ""}
       ${v.sanctioned ? `<div style="color:${RING.sanctioned};font-weight:bold">⛔ OFAC-sanctioned: listed as "${esc(v.sanctioned.name)}" · programme ${esc(v.sanctioned.program || "?")}${v.sanctioned.owner ? ` · owner ${esc(v.sanctioned.owner)}` : ""}</div>` : ""}
       ${v.sts ? `<div style="color:${RING.sts}">⇄ Possible ship-to-ship transfer with ${esc(state.vessels.get(v.sts)?.name || "MMSI " + v.sts)}</div>` : ""}
       ${v.spoof ? `<div style="color:${RING.spoof}">Position jumped recently: possible GPS spoofing/jamming</div>` : ""}
@@ -428,7 +428,7 @@
     // Drawn in a 100x30 box and stretched to the tile width (non-scaling stroke keeps the line crisp)
     const w = 100, h = 30, mn = Math.min(...arr), mx = Math.max(...arr), r = mx - mn || 1;
     const pts = arr.map((v, i) => `${((i / (arr.length - 1)) * w).toFixed(2)},${(h - 2 - ((v - mn) / r) * (h - 4)).toFixed(2)}`).join(" ");
-    const col = arr.at(-1) >= arr[0] ? "#3ad17a" : "#ff4d4d";
+    const col = arr.at(-1) >= arr[0] ? "#0e9f6e" : "#e5484d";
     return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polygon points="0,${h} ${pts} ${w},${h}" fill="${col}" fill-opacity="0.12"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
   }
   function renderPrices() {
@@ -561,7 +561,7 @@
     if (!b) {
       html += a.enabled ? `<div class="empty">First brief will appear shortly after startup.</div>` :
         `<div class="empty">AI analyst is off.<br><br>${esc(a.error || "")}<br><br>Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart.</div>`;
-      if (a.error && a.enabled) html += `<div style="color:#ff6b6b">${esc(a.error)}</div>`;
+      if (a.error && a.enabled) html += `<div style="color:#d92d20">${esc(a.error)}</div>`;
       el.innerHTML = html; return;
     }
     const zn = ZN;
@@ -571,7 +571,7 @@
       <div class="sec">MARKET VIEW</div><div>${esc(b.market_view)}</div>
       <div class="sec">WATCH NEXT</div><ul>${b.watch_next.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
       <div class="foot">${esc(b.model)} · ${hhmm(b.generated)} (${ago(b.generated)} ago) · trigger: ${esc(b.reason)}. AI-generated from the feeds on this screen; verify before trading.</div>
-      ${a.error ? `<div style="color:#ff6b6b">Last run failed: ${esc(a.error)}</div>` : ""}`;
+      ${a.error ? `<div style="color:#d92d20">Last run failed: ${esc(a.error)}</div>` : ""}`;
     el.innerHTML = html;
   }
   let anTab = "brief";

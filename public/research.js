@@ -4,7 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const G = window.GST;
   const { esc } = G;
-  const AMBER = "#ffa028", BLUE = "#4fa3ff", GREEN = "#3fcf8e", MUTED = "#7a7a7a";
+  const AMBER = "#d97706", BLUE = "#2563eb", GREEN = "#0e9f6e", MUTED = "#8a978f";
   let R = null;
   const getResearch = async () => (R ||= await fetch("/api/research").then((r) => { if (!r.ok) throw new Error("research data missing"); return r.json(); }));
   const sgn = (x, d = 2) => (x == null ? "–" : (x > 0 ? "+" : "") + Number(x).toFixed(d));
@@ -82,8 +82,8 @@
     const x = (v) => pad.l + ((v - lo) / (hi - lo)) * (W - pad.l - pad.r);
     const b = r.baseline.BRENT[20], band = [b.mean - b.sd * 0.97, b.mean + b.sd * 0.97];
     const fams = ["shipping", "escalation"];
-    let svg = `<rect x="${x(band[0])}" y="${pad.t}" width="${x(band[1]) - x(band[0])}" height="${rowH * 2}" fill="#2a2a2a" opacity=".55"/>`;
-    for (let t = lo; t <= hi; t += 5) svg += `<line x1="${x(t)}" x2="${x(t)}" y1="${pad.t}" y2="${pad.t + rowH * 2}" stroke="${t === 0 ? "#666" : "#1c1c1c"}"/><text x="${x(t)}" y="${H - 8}" fill="${MUTED}" font-size="10" text-anchor="middle">${t > 0 ? "+" : ""}${t}%</text>`;
+    let svg = `<rect x="${x(band[0])}" y="${pad.t}" width="${x(band[1]) - x(band[0])}" height="${rowH * 2}" fill="#e3f7ec" opacity=".8"/>`;
+    for (let t = lo; t <= hi; t += 5) svg += `<line x1="${x(t)}" x2="${x(t)}" y1="${pad.t}" y2="${pad.t + rowH * 2}" stroke="${t === 0 ? "#9aa59d" : "#eef2ed"}"/><text x="${x(t)}" y="${H - 8}" fill="${MUTED}" font-size="10" text-anchor="middle">${t > 0 ? "+" : ""}${t}%</text>`;
     fams.forEach((f, fi) => {
       const y = pad.t + rowH * fi + rowH / 2;
       const evs = r.events.filter((e) => e.family === f && e.moves.BRENT[20] != null);
@@ -92,7 +92,7 @@
       svg += `<line x1="${x(med)}" x2="${x(med)}" y1="${y - 16}" y2="${y + 16}" stroke="${AMBER}" stroke-width="2"/><text x="${x(med)}" y="${y - 19}" fill="${AMBER}" font-size="10" text-anchor="middle">median ${sgn(med, 1)}%</text>`;
       evs.forEach((e, i) => {
         const v = e.moves.BRENT[20], jitter = ((i % 3) - 1) * 7;
-        svg += `<circle cx="${x(v)}" cy="${y + jitter}" r="5" fill="${v >= 0 ? GREEN : "#ff6b6b"}" stroke="#0a0a0a" stroke-width="2"><title>${esc(e.date)} · ${esc(e.title)}: Brent ${sgn(v)}% after 20 trading days</title></circle>`;
+        svg += `<circle cx="${x(v)}" cy="${y + jitter}" r="5" fill="${v >= 0 ? GREEN : "#e5484d"}" stroke="#ffffff" stroke-width="2"><title>${esc(e.date)} · ${esc(e.title)}: Brent ${sgn(v)}% after 20 trading days</title></circle>`;
       });
     });
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${svg}</svg>`;
@@ -135,10 +135,10 @@
     G.trackChart(ct); G.trackChart(cp);
     const opt = (color) => ({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
     const sB = ct.addLineSeries(opt(AMBER)), sS = ct.addLineSeries(opt(BLUE)), sC = ct.addLineSeries(opt(GREEN));
-    const pB = cp.addLineSeries(opt(AMBER)), pF = cp.addLineSeries(opt("#c78bff"));
+    const pB = cp.addLineSeries(opt(AMBER)), pF = cp.addLineSeries(opt("#7c3aed"));
     // Pad with whitespace so the time axis spans the whole window from the start
     const upto = (arr, d) => { const real = arr.filter((p) => p.time <= d).map(({ time, value }) => ({ time, value })); return [...real, ...days.filter((x) => x > (real.at(-1)?.time || "")).map((time) => ({ time }))]; };
-    const markers = (d) => evs.filter((e) => e.date <= d).map((e) => ({ time: days.find((x) => x >= e.date) || e.date, position: "aboveBar", color: "#ff6b6b", shape: "arrowDown", text: e.id.split("-")[0] }));
+    const markers = (d) => evs.filter((e) => e.date <= d).map((e) => ({ time: days.find((x) => x >= e.date) || e.date, position: "aboveBar", color: "#e5484d", shape: "arrowDown", text: e.id.split("-")[0] }));
     let i = 0;
     function prior(e) {
       const p = r.events.filter((x) => x.date < e.date && x.family === e.family);

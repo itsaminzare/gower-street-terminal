@@ -5,8 +5,8 @@
   const $ = (s) => document.querySelector(s);
   const { state, esc, ago } = window.GST;
   const LWC = window.LightweightCharts;
-  const UP = "#3ad17a", DOWN = "#ff4d4d", AMBER = "#ffa028";
-  const EV_COLOR = { alert: "#ff3b3b", official: "#4fa3ff", news: AMBER };
+  const UP = "#0e9f6e", DOWN = "#e5484d", AMBER = "#0e9f6e";
+  const EV_COLOR = { alert: "#e5484d", official: "#2563eb", news: "#d97706" };
 
   let chart, priceSeries, volSeries, current = { sym: null, range: "1d", type: "candle", data: null };
 
@@ -19,12 +19,12 @@
   function build() {
     chart = LWC.createChart($("#cm-chart"), {
       autoSize: true,
-      layout: { background: { type: "solid", color: "#0a0a0a" }, textColor: "#9a9a9a", fontFamily: "Consolas, Menlo, monospace", fontSize: 11 },
-      grid: { vertLines: { color: "#161616" }, horzLines: { color: "#161616" } },
-      rightPriceScale: { borderColor: "#262626", scaleMargins: { top: 0.08, bottom: 0.26 } },
+      layout: { background: { type: "solid", color: "#ffffff" }, textColor: "#6b7a72", fontFamily: "JetBrains Mono, Consolas, monospace", fontSize: 11 },
+      grid: { vertLines: { color: "#f0f3ef" }, horzLines: { color: "#f0f3ef" } },
+      rightPriceScale: { borderColor: "#e2e8e1", scaleMargins: { top: 0.08, bottom: 0.26 } },
       // Never scroll past the first/last candle, keep the view when resizing,
       // and let the mouse wheel scroll sideways instead of rescaling the candles. Zoom: drag the time axis or pinch.
-      timeScale: { borderColor: "#262626", timeVisible: true, secondsVisible: false, rightOffset: 0,
+      timeScale: { borderColor: "#e2e8e1", timeVisible: true, secondsVisible: false, rightOffset: 0,
         fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
       handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: true },
@@ -39,7 +39,7 @@
     if (volSeries) chart.removeSeries(volSeries);
     priceSeries = current.type === "candle"
       ? chart.addCandlestickSeries({ upColor: UP, downColor: DOWN, borderVisible: false, wickUpColor: UP, wickDownColor: DOWN })
-      : chart.addAreaSeries({ lineColor: AMBER, lineWidth: 2, topColor: "rgba(255,160,40,0.25)", bottomColor: "rgba(255,160,40,0.0)" });
+      : chart.addAreaSeries({ lineColor: AMBER, lineWidth: 2, topColor: "rgba(16,185,129,0.22)", bottomColor: "rgba(16,185,129,0.0)" });
     // Volume sits in its own strip under the price pane (own scale, not overlaid on price)
     volSeries = chart.addHistogramSeries({ priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
     chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, borderVisible: false });
@@ -53,7 +53,7 @@
     priceSeries.applyOptions({ priceFormat: { type: "price", precision: decimals, minMove: 1 / 10 ** decimals } });
     if (current.type === "candle") priceSeries.setData(c.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
     else priceSeries.setData(c.map(({ time, close }) => ({ time, value: close })));
-    volSeries.setData(c.map((k) => ({ time: k.time, value: k.volume, color: k.close >= k.open ? "rgba(58,209,122,0.35)" : "rgba(255,77,77,0.35)" })));
+    volSeries.setData(c.map((k) => ({ time: k.time, value: k.volume, color: k.close >= k.open ? "rgba(14,159,110,0.3)" : "rgba(229,72,77,0.3)" })));
     if (d.meta.prevClose && current.range === "1d") {
       priceSeries.createPriceLine({ price: d.meta.prevClose, color: "#666", lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: "prev close" });
     }
