@@ -31,6 +31,17 @@ Built by **Mohammadamin Zare** at University College London. The idea came from 
   <b><a href="docs/gower-street-promo.mp4">▶ Watch in full HD</a></b>
 </p>
 
+### The film
+
+<p align="center">
+  <a href="docs/gower-street-film.mp4">
+    <img src="docs/film.webp" alt="Gower Street: the 30-second film" width="380">
+  </a><br>
+  <b><a href="docs/gower-street-film.mp4">▶ Watch the film (30 s)</a></b>
+</p>
+
+A 30-second motion-graphics film on the site's moving green glow: why oil chokepoints matter, what Gower Street does, and the evidence behind it. It is drawn frame by frame from [`scripts/media/film/film.html`](scripts/media/film/film.html) and rendered with [`render-film.mjs`](scripts/media/film/render-film.mjs).
+
 ## Website and app
 
 The address opens the **website**: what the product does, how it works, live numbers for each chokepoint, the research and the team. **Open the terminal** goes to the **app** at `/app`, which has a sidebar of pages:
