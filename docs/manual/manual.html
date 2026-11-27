@@ -145,7 +145,7 @@
     <tr><td>News &amp; statements</td><td>Credited news, official statements from every side, and social posts.</td></tr>
     <tr><td>Research</td><td>The event study, the Red Sea 2024 replay, phone alerts and this manual.</td></tr>
   </table>
-  <p>At the top right of every page: <b>Data</b> shows which sources are live; <b>Tankers only</b> hides every other ship on the maps; <b>Sound</b> beeps on new alerts; then the time in UTC. At the bottom of the sidebar: the user manual and the way back to the website.</p>
+  <p>Each page opens with a short tip saying what is on it; press <b>Got it</b> to hide it, or the <b>?</b> beside the page title to bring it back. Anything with a dotted underline or an <b>i</b> explains itself when you hover over it or tap it. At the top right of every page: <b>Data</b> shows which sources are live; <b>Tankers only</b> hides every other ship on the maps; <b>Sound</b> beeps on new alerts; then the time in UTC. At the bottom of the sidebar: the user manual and the way back to the website.</p>
   <div class="foot"><span>Gower Street Terminal · User manual</span><span>4</span></div>
 </section>
 
@@ -153,10 +153,12 @@
 <section class="page">
   <div class="kicker">03 · Overview</div>
   <h2>Prices, risk and the desk at a glance</h2>
-  <div class="shot crop"><img src="img/app-overview.jpg" alt="" style="height:62mm;object-position:62% 0" /></div>
-  <p class="cap">The top of the Overview page: prices, clocks and spreads, then a card for each chokepoint and the trade desk.</p>
-  <h3>Prices, clocks and spreads</h3>
-  <p>Each price card shows the last price, the change and a small intraday chart. <b>Click any price</b> for a full chart with candles or a line, ranges from one day to five years, and markers for past incidents. The line below gives local times in Abu Dhabi, London, Riyadh, Sana'a, Tehran and Washington, then futures spreads in $/bbl: a positive time spread (backwardation) means oil now costs more than oil later, a sign the market fears a shortage. Click the spreads for the full curve.</p>
+  <div class="shot crop"><img src="img/app-overview.jpg" alt="" style="height:56mm;object-position:62% 0" /></div>
+  <p class="cap">The top of the Overview page: the Right now line, prices, then a card for each chokepoint and the trade desk.</p>
+  <h3>Right now</h3>
+  <p>The first line says, in plain English, what matters most: the riskiest chokepoint and why, then Brent's move on the day, the alerts in the last 24 hours and whether a trade is waiting for you. Its buttons take you straight to the right page.</p>
+  <h3>Prices</h3>
+  <p>Each price card shows the last price, the change and a small intraday chart. <b>Click any price</b> for a full chart with candles or a line, ranges from one day to five years, and markers for past incidents.</p>
   <h3>Chokepoint risk cards</h3>
   <p>Each card shows tanker transits over the last 7 days against the 90-day average (IMF PortWatch), ships tracked now and alerts in the last 24 hours. Hover to see exactly why a card has its level; click it to open that waterway on the Live ships page. The level follows a published rule, not the AI, so anyone can check it:</p>
   <table>
@@ -203,9 +205,9 @@
 <section class="page">
   <div class="kicker">05 · Alerts</div>
   <h2>Incident alerts</h2>
-  <div class="shot"><img src="img/app-alerts.jpg" alt="" /></div>
-  <p class="cap">The Alerts page: newest first, beside the maps. Click <b>Locate</b> to fly the map to the ship.</p>
-  <p>The terminal watches every ship, price, spread and feed, and raises an alert when something changes. Each one shows its time (UTC), waterway, source and what was detected, with a coloured label: <span class="pill p-h">Critical</span> <span class="pill p-e">Warning</span> or info. Critical alerts also scroll along the breaking strip and can be sent to your phone (section 11).</p>
+  <div class="shot crop"><img src="img/app-alerts.jpg" alt="" style="height:74mm;object-position:50% 0" /></div>
+  <p class="cap">The Alerts page: newest first, beside the maps. Click <b>Show on map</b> to fly the map to the ship.</p>
+  <p>The terminal watches every ship, price, spread and feed, and raises an alert when something changes. Each one shows its time (UTC), waterway, source and what was detected, with a coloured label: <span class="pill p-h">Critical</span> <span class="pill p-e">Warning</span> or info. Hover over an alert's type (for example <b>Went dark</b> or <b>GPS jump</b>) to see what it means. Filter by severity or waterway at the top of the list; repeats of the same kind in the same place within an hour are grouped under <b>+n similar</b>. Critical alerts also scroll along the breaking strip and can be sent to your phone (section 11).</p>
   <table>
     <tr><th>Alert</th><th>Raised when</th></tr>
     <tr><td>AIS dark</td><td>A tanker under way stops transmitting inside a watched area.</td></tr>
@@ -242,7 +244,7 @@
     <div><span>Expected value</span><b>positive after costs</b></div><div><span>Confidence</span><b>≤ 25 points above history</b></div>
     <div><span>Stop distance</span><b>≥ ½ a normal move</b></div><div><span>Expiry</span><b>unapproved proposals lapse in 60 min</b></div>
   </div>
-  <p><b>Approve</b> or <b>Reject</b> each proposal; <b>Close</b> an open trade. The <b>Kill switch</b> halts all new trading; <b>Halt + flatten</b> also closes everything open. Each trade's <b>decision trace</b> links to the exact data the AI saw, and the <b>audit log</b> records every action by the AI, the server or a person. Results are scored in R, multiples of the risk taken.</p>
+  <p><b>Approve</b> or <b>Reject</b> each proposal; <b>Close</b> an open trade. The <b>Kill switch</b> halts all new trading; <b>Halt + flatten</b> also closes everything open. Each trade's <b>decision trace</b> links to the exact data the AI saw, and the <b>audit log</b> records every action by the AI, the server or a person. Results are scored in R, multiples of the risk taken. Each proposal shows its <b>chance of profit</b>, <b>reward : risk</b> and <b>expected value</b>; hover any of them for what it means.</p>
   <div class="foot"><span>Gower Street Terminal · User manual</span><span>8</span></div>
 </section>
 
@@ -255,7 +257,7 @@
     <div class="shot"><img src="img/app-analyst.jpg" alt="" /></div>
     <div>
       <h3 style="margin-top:0">Brief</h3>
-      <p>Claude reads the live ship statistics, alerts, credited headlines, official statements, prices, the futures curve and IMF transit data, and writes a short assessment for each waterway, with a severity and the evidence behind it. It refreshes every hour and after major alerts; <b>Run now</b> asks for a fresh one.</p>
+      <p>Claude reads the live ship statistics, alerts, credited headlines, official statements, prices, the futures curve and IMF transit data, and writes a short assessment for each waterway, with a severity and the evidence behind it. Each waterway is a card showing its first sentence; <b>Read more</b> opens the rest, and each development is marked Confirmed or Unverified (hover to see its sources). It refreshes every hour and after major alerts; <b>Run now</b> asks for a fresh one.</p>
       <h3>Ask</h3>
       <p>Ask anything about the live picture in plain English, for example "Why did Brent drop at 14:00?" or "Which tankers went dark in Hormuz today?". Answers come only from the terminal's current data. On the public site each visitor has a small daily number of questions; the counter shows how many are left.</p>
       <div class="note"><b>Why the AI never sets prices.</b> The analyst may judge what an event means, but every number on the trade desk (levels, costs, expected value, risk) is computed in code, so a model error cannot become a wrong price.</div>
@@ -269,8 +271,9 @@
   <div class="kicker">08 · Markets</div>
   <h2>Markets</h2>
   <div class="shot crop"><img src="img/app-markets.jpg" alt="" style="height:70mm" /></div>
-  <p class="cap">The Markets page: the price cards, then the market tools.</p>
-  <div class="shot crop"><img src="img/win-chart.jpg" alt="" style="height:80mm;object-position:50% 50%" /></div>
+  <p class="cap">The Markets page: the price cards, local clocks and futures spreads, then the market tools.</p>
+  <p>The line under the prices gives local times in Abu Dhabi, London, Riyadh, Sana'a, Tehran and Washington, then futures spreads in $/bbl: a positive time spread (backwardation) means oil now costs more than oil later, a sign the market fears a shortage. Click the spreads for the full curve.</p>
+  <div class="shot crop"><img src="img/win-chart.jpg" alt="" style="height:66mm;object-position:50% 50%" /></div>
   <p class="cap">Click any price for its chart: candles or line, ranges from one day to five years, statistics, and the incidents in that window.</p>
   <table>
     <tr><th>Tool</th><th>What it shows</th></tr>
@@ -340,12 +343,12 @@
     <tr><th>To…</th><th>Do this</th></tr>
     <tr><td>See where risk is high</td><td>Overview: read the chokepoint cards; hover one for the reasons.</td></tr>
     <tr><td>Jump to a waterway</td><td>Click its card, or open Live ships and use the tabs above the maps.</td></tr>
-    <tr><td>Find a ship from an alert</td><td>Click Locate on the alert.</td></tr>
+    <tr><td>Find a ship from an alert</td><td>Click Show on map on the alert.</td></tr>
     <tr><td>Show only tankers</td><td>Tick Tankers only at the top right.</td></tr>
     <tr><td>Use VesselFinder's map</td><td>Click Live map above a map.</td></tr>
     <tr><td>Replay the last 24 hours</td><td>Click Replay above a map.</td></tr>
     <tr><td>Chart a price</td><td>Click its price card.</td></tr>
-    <tr><td>See the futures curve</td><td>Click the spreads line, or Markets → Futures curve.</td></tr>
+    <tr><td>See the futures curve</td><td>Markets → Futures curve, or click the spreads line there.</td></tr>
     <tr><td>Approve or reject a trade</td><td>AI trade desk page (the green badge counts proposals waiting).</td></tr>
     <tr><td>Stop all trading</td><td>Kill switch (or Halt + flatten) on the trade desk.</td></tr>
     <tr><td>Ask a question</td><td>Overview → AI analyst → Ask.</td></tr>
@@ -354,6 +357,8 @@
     <tr><td>Get alerts on your phone</td><td>Research → Phone alerts &amp; sources.</td></tr>
     <tr><td>Hear new alerts</td><td>Tick Sound at the top right.</td></tr>
     <tr><td>Check the data sources</td><td>Click Data at the top right.</td></tr>
+    <tr><td>Understand a term</td><td>Hover over it, or tap the i next to it.</td></tr>
+    <tr><td>See what a page is for</td><td>Press ? beside the page title.</td></tr>
     <tr><td>Read this manual</td><td>User manual at the bottom of the sidebar.</td></tr>
   </table>
   <div class="foot"><span>Gower Street Terminal · User manual</span><span>14</span></div>

@@ -17,7 +17,7 @@ const browser = await chromium.launch({ channel: "chrome", args: ["--force-devic
 const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, recordVideo: { dir: OUT, size: { width: +W, height: +H } } });
 const t0 = Date.now();
 await ctx.addInitScript(() => {
-  try { for (const z of ["HORMUZ", "BAB", "SUEZ", "CAPE"]) localStorage.setItem("gst-view2-" + z, "ours"); } catch {}
+  try { for (const z of ["HORMUZ", "BAB", "SUEZ", "CAPE"]) localStorage.setItem("gst-view2-" + z, "ours"); for (const v of ["overview", "ships", "alerts", "desk", "markets", "news", "research"]) localStorage.setItem("gst-tip-" + v, "1"); } catch {}
   addEventListener("DOMContentLoaded", () => {
     const st = document.createElement("style");
     st.textContent = `#demo-cur{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.28);border:2.5px solid #fff;
@@ -64,8 +64,8 @@ await page.goto(B + "/app#/overview", { waitUntil: "domcontentloaded" });
 await page.waitForSelector(".rk-tile"); await sleep(9000);
 await page.evaluate(() => { for (const m of Object.values(window.GST.maps)) m.setMaxZoom(10); });
 mark("appStart");
-caption("Risk at every chokepoint, at a glance", "Transits, live ships and incidents, rated by a published rule");
-await sleep(700); await zoomTo("#riskbar", 1.45); await sleep(1500);
+caption("What matters right now, in plain English", "The riskiest chokepoint and why, then a rating for each one");
+await sleep(600); await zoomTo("#now .now-l", 1.3); await sleep(2300); await zoomTo("#riskbar", 1.45); await sleep(1500);
 await glide('.rk-tile[data-z="HORMUZ"]', 24); await sleep(1300);
 await zoomTo(null, 1); await sleep(900);
 
@@ -75,7 +75,7 @@ await page.evaluate(() => window.GST.maps.HORMUZ.flyTo([26.45, 56.35], 9, { dura
 
 caption("Alerts the moment something changes", "Ships going dark · GPS jamming · sanctioned tankers · transit collapses");
 await click('.sb-nav a[data-view="alerts"]'); await sleep(1200);
-await glide("#alerts .alert", 20); await sleep(2600);
+await glide("#alerts .alert .kind", 20); await sleep(2400);
 
 caption("Claude proposes. Code checks. A human approves.", "Every trade priced, risk-limited and logged");
 await click('.sb-nav a[data-view="desk"]'); await sleep(1400);
