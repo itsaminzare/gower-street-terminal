@@ -5,7 +5,7 @@
 <h1 align="center">Gower Street Terminal</h1>
 
 <p align="center">
-  <b>Live: <a href="https://gower-street-terminal-sg.onrender.com">gower-street-terminal-sg.onrender.com</a></b><br>
+  <b>Website: <a href="https://gower-street-terminal-sg.onrender.com">gower-street-terminal-sg.onrender.com</a> · Terminal: <a href="https://gower-street-terminal-sg.onrender.com/app">/app</a></b><br>
   <i>Free hosting, so the first load after a quiet spell can take up to a minute.</i>
 </p>
 

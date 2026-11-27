@@ -75,7 +75,9 @@ for (const ev of ["vessels", "vessel-removed", "alert", "news", "social", "offic
 bus.on("flows", () => broadcast("flows-updated", { updated: fl.flowsStatus.updated }));
 setInterval(() => broadcast("status", status()), 10_000);
 
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".ico": "image/x-icon" };
+// Website pages and the app, served from public/
+const PAGES = { "/": "index.html", "/app": "app.html", "/research": "research.html", "/about": "about.html" };
 const json = (res, code, obj) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); };
 const readBody = (req) => new Promise((ok, fail) => {
   let b = ""; req.on("data", (c) => { b += c; if (b.length > 200_000) req.destroy(); });
@@ -128,6 +130,27 @@ http.createServer(async (req, res) => {
     return;
   }
   if (p === "/api/snapshot") return json(res, 200, snapshot());
+  // Small public summary for the website's homepage: the same stated risk rule as the terminal's chokepoint cards
+  if (p === "/api/summary") {
+    const flow = fl.flowSummary(), stats = ais.zoneStats(), alerts = getAlerts(), now = Date.now();
+    const in24h = (a) => now - new Date(a.time) < 864e5;
+    const zones = [["HORMUZ", "Strait of Hormuz"], ["BAB", "Bab el-Mandeb"], ["SUEZ", "Suez Canal"], ["CAPE", "Cape of Good Hope"]].map(([z, name]) => {
+      const f = flow[z] || {}, st = stats[z] || {};
+      const recent = alerts.filter((a) => a.zone === z && a.kind !== "flow-drop" && in24h(a));
+      const crit = recent.filter((a) => a.severity === "critical").length, warn = recent.filter((a) => a.severity === "warning").length;
+      let score = 0;
+      if (f.tankerChangePct != null) score += f.tankerChangePct <= -40 ? 2 : f.tankerChangePct <= -15 ? 1 : 0;
+      score += crit ? 2 : warn >= 3 ? 1 : 0;
+      if (st.sanctioned > 0) score += 1;
+      return { zone: z, name, level: score >= 2 ? "high" : score === 1 ? "elevated" : "normal",
+        tankerChangePct: f.tankerChangePct ?? null, ships: st.vessels ?? 0, tankers: st.tankers ?? 0, alerts24h: recent.length };
+    });
+    const q = (k) => (px.prices[k]?.price != null ? { price: px.prices[k].price, pct: px.prices[k].pct } : null);
+    const d = dk.deskView();
+    return json(res, 200, { zones, brent: q("BZ=F"), wti: q("CL=F"), alerts24h: alerts.filter(in24h).length,
+      ships: Object.values(stats).reduce((n, x) => n + (x.vessels || 0), 0), desk: { enabled: !!d.enabled, halted: !!d.halted },
+      demo: DEMO, updated: new Date().toISOString() });
+  }
   if (p === "/api/chart") {
     return px.chartHistory(url.searchParams.get("sym"), url.searchParams.get("range") || "1d")
       .then((d) => json(res, 200, d)).catch((e) => json(res, 502, { error: e.message }));
@@ -210,7 +233,7 @@ http.createServer(async (req, res) => {
     await nt.notifyStatus.test();
     return json(res, 200, { sent: true, error: nt.notifyStatus.lastError });
   }
-  const file = path.normalize(path.join(here, "public", p === "/" ? "index.html" : p));
+  const file = path.normalize(path.join(here, "public", PAGES[p] || p));
   if (!file.startsWith(path.join(here, "public"))) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end("not found"); }

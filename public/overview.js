@@ -79,8 +79,10 @@
 
   bar.addEventListener("click", (e) => {
     const t = e.target.closest(".rk-tile"); if (!t) return;
-    if (t.dataset.desk) { openDesk(); $("#p-analyst").scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
-    const z = t.dataset.z, panel = G.panelFor(z);
+    if (t.dataset.desk) { if (G.go) G.go("desk"); else openDesk(); return; }
+    const z = t.dataset.z;
+    if (G.go) G.go("ships");
+    const panel = G.panelFor(z);
     panel?.querySelector(`.zone-tabs button[data-z="${z}"]`)?.click();
     panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     panel?.classList.add("rk-flash"); setTimeout(() => panel?.classList.remove("rk-flash"), 1200);
@@ -152,6 +154,7 @@
     place();
   }
 
+  if (document.getElementById("sidebar")) return;
   const help = document.createElement("button");
   help.id = "guide-btn"; help.textContent = "Guide"; help.title = "A 30-second tour of the terminal";
   help.addEventListener("click", start);

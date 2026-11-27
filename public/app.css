@@ -1,0 +1,124 @@
+/* Copyright (c) 2026 Mohammadamin Zare, University College London. All rights reserved. See LICENSE. */
+/* ============================================================================================
+   APP SHELL: a sidebar of pages. Each page (body[data-view]) shows some of the terminal's panels
+   in its own layout; hidden map panels stay sized off-screen so Leaflet keeps working.
+   ============================================================================================ */
+:root { --sb-w: 232px; }
+body { padding-left: var(--sb-w); }
+
+/* ---- sidebar ---- */
+#sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sb-w); z-index: 1600; display: flex; flex-direction: column; gap: 2px;
+  padding: 18px 14px 14px; background: rgba(255, 255, 255, .6); border-right: 1px solid var(--line);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.sb-brand { display: inline-flex; text-decoration: none !important; }
+.sb-brand .lg-box { height: 38px; }
+.sb-product { font: 600 10.5px var(--font); letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin: 10px 4px 18px; }
+.sb-nav { display: flex; flex-direction: column; gap: 2px; }
+.sb-nav a, .sb-foot a { display: flex; align-items: center; gap: 11px; height: 40px; padding: 0 12px; border-radius: 11px; color: var(--text-2);
+  font: 500 13.5px var(--ui); text-decoration: none; transition: background .15s, color .15s; }
+.sb-nav a:hover, .sb-foot a:hover { background: rgba(255, 255, 255, .85); color: var(--text); text-decoration: none; }
+.sb-nav a.on { background: #fff; color: var(--accent-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(16, 40, 28, .06), 0 6px 18px rgba(16, 40, 28, .07); }
+.sb-nav a.on svg { color: var(--accent); }
+#sidebar svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sb-n { margin-left: auto; font: 600 10.5px var(--font); color: var(--muted); }
+.sb-n.hot:not(:empty) { color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 7px; box-shadow: 0 4px 12px var(--accent-glow); }
+.sb-foot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
+.sb-foot a { height: 36px; font-size: 13px; }
+.sb-foot p { margin: 8px 12px 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+#sb-scrim { display: none; }
+#sb-toggle { display: none; }
+
+/* ---- page header (the old top bar) ---- */
+#topbar .brand, #tools { display: none !important; }
+#view-title { margin: 0; font: 600 20px var(--ui); letter-spacing: -.4px; color: var(--text); white-space: nowrap; }
+#topbar { padding: 0 20px; height: 64px; }
+
+/* prices: always one row of cards; scrolls sideways when the window is narrow */
+#ticker { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+#ticker::-webkit-scrollbar { display: none; }
+
+/* ---- which strips each page shows ---- */
+#ticker, #infobar, #riskbar, .page { display: none; }
+body[data-view="overview"] #ticker, body[data-view="markets"] #ticker { display: grid; }
+body[data-view="overview"] #infobar, body[data-view="markets"] #infobar { display: flex; }
+body[data-view="overview"] #riskbar, body[data-view="ships"] #riskbar, body[data-view="desk"] #riskbar { display: grid; }
+body[data-view="markets"] #page-markets, body[data-view="research"] #page-research { display: block; }
+body[data-view="markets"] #grid, body[data-view="research"] #grid { display: none; }
+body[data-view="ships"] #riskbar .rk-desk, body[data-view="desk"] #riskbar .rk-tile:not(.rk-desk) { display: none; }
+body[data-view="ships"] #riskbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body[data-view="desk"] #riskbar { grid-template-columns: minmax(0, 1fr); max-width: 1180px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+
+/* ---- which panels each page shows, and where ---- */
+#grid > .panel { display: none; }
+/* map panels are never display:none: off-screen but sized, so the maps keep their geometry */
+#grid > .map-panel { display: flex; position: fixed; left: -12000px; top: 0; width: 900px; height: 600px; visibility: hidden; }
+body[data-view="ships"] #grid > .map-panel, body[data-view="alerts"] #grid > .map-panel { position: static; width: auto; height: auto; visibility: visible; }
+
+body[data-view="overview"] #p-analyst, body[data-view="overview"] #p-alerts, body[data-view="overview"] #p-feed { display: flex; }
+body[data-view="overview"] #grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "analyst alerts feed"; }
+
+body[data-view="ships"] #grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "hormuz bab"; }
+
+body[data-view="alerts"] #p-alerts { display: flex; }
+body[data-view="alerts"] #grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "alerts hormuz" "alerts bab"; }
+
+body[data-view="desk"] #p-analyst { display: flex; }
+body[data-view="desk"] #grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "analyst";
+  max-width: 1180px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+body[data-view="desk"] #run-analyst { display: none; }
+#run-analyst { white-space: nowrap; flex-shrink: 0; }
+body[data-view="desk"] #desk { padding: 18px 24px; font-size: 13.5px; }
+
+body[data-view="news"] #p-feed { display: flex; }
+body[data-view="news"] #grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "feed";
+  max-width: 1000px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+body[data-view="news"] .item { padding: 14px 22px; }
+body[data-view="news"] .item .title { font-size: 15px; }
+
+/* ---- Markets / Research pages ---- */
+.page { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 24px; }
+.pg-head { max-width: 760px; margin: 4px 0 18px; }
+.pg-head h2 { margin: 0 0 6px; font: 600 24px var(--ui); letter-spacing: -.5px; color: var(--text); }
+.pg-head p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.pg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.pg-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 20px; min-height: 190px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .18s, box-shadow .18s, border-color .18s; text-decoration: none; color: inherit; }
+.pg-card:hover { transform: translateY(-2px); border-color: #b5e8cf; box-shadow: 0 2px 4px rgba(16, 40, 28, .05), 0 18px 44px rgba(14, 159, 110, .16); text-decoration: none; }
+.pg-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pg-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); }
+.pg-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pg-card b { font: 600 16px var(--ui); letter-spacing: -.2px; color: var(--text); margin-top: 4px; }
+.pg-card > span:not(.pg-ic) { font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.pg-card em { margin-top: auto; font: 600 12.5px var(--ui); font-style: normal; color: var(--accent-ink); }
+
+/* ---- medium screens: pages scroll, panels get fixed heights ---- */
+@media (max-width: 1200px) {
+  body[data-view] #grid { grid-template-columns: minmax(0, 1fr); max-width: none; }
+  body[data-view="overview"] #grid { grid-template-areas: "analyst" "alerts" "feed"; grid-template-rows: 560px 440px 620px; }
+  body[data-view="ships"] #grid { grid-template-areas: "hormuz" "bab"; grid-template-rows: 70vh 70vh; }
+  body[data-view="alerts"] #grid { grid-template-areas: "alerts" "hormuz" "bab"; grid-template-rows: 480px 60vh 60vh; }
+  body[data-view="desk"] #grid { grid-template-areas: "analyst"; grid-template-rows: max(640px, 80vh); }
+  body[data-view="news"] #grid { grid-template-areas: "feed"; grid-template-rows: max(640px, 80vh); }
+  body[data-view="ships"] #riskbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page { overflow: visible; }
+}
+
+/* ---- phones: sidebar slides in; header gets a menu button ---- */
+@media (max-width: 760px) {
+  body { padding-left: 0; }
+  #sidebar { transform: translateX(-105%); transition: transform .25s ease; box-shadow: none; background: rgba(255, 255, 255, .96); }
+  body.sb-open #sidebar { transform: none; box-shadow: 0 20px 60px rgba(16, 40, 28, .25); }
+  body.sb-open #sb-scrim { display: block; position: fixed; inset: 0; z-index: 1550; background: rgba(15, 26, 20, .3); }
+  #sb-toggle { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 12px; order: 0; }
+  #sb-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  #topbar { height: auto; padding: 10px 10px 4px; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #view-title { order: 1; font-size: 18px; }
+  #topbar #demo-banner { order: 2; }
+  #topbar .right { order: 3; }
+  body[data-view="ships"] #riskbar { grid-template-columns: 1fr 1fr; }
+  .pg-grid { grid-template-columns: 1fr; }
+  .page { padding: 12px 10px 20px; }
+}

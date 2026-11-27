@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Mohammadamin Zare, University College London. All rights reserved. See LICENSE. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="author" content="Mohammadamin Zare, University College London" />
+  <meta name="copyright" content="© 2026 Mohammadamin Zare, University College London. All rights reserved." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f3f6f0" />
+  <title>Gower Street Terminal</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/theme.css" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body data-view="overview">
+  <aside id="sidebar" aria-label="Terminal sections">
+    <a class="sb-brand" href="/" title="Gower Street home"><span class="lg-box"><span class="lg-word">Gower Street</span></span></a>
+    <div class="sb-product">Terminal</div>
+    <nav class="sb-nav">
+      <a href="#/overview" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></a>
+      <a href="#/ships" data-view="ships"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.4 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.3 2.8 7.8"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4M12 2v3"/></svg><span>Live ships</span></a>
+      <a href="#/alerts" data-view="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>Alerts</span><b class="sb-n" id="sb-n-alerts"></b></a>
+      <a href="#/desk" data-view="desk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M12 8V4H8M2 14h1M21 14h1M15 13v2M9 13v2"/></svg><span>AI trade desk</span><b class="sb-n hot" id="sb-n-desk"></b></a>
+      <a href="#/markets" data-view="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>Markets</span></a>
+      <a href="#/news" data-view="news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span>News &amp; statements</span></a>
+      <a href="#/research" data-view="research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.3M14 9.3V2M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.5 16h13"/></svg><span>Research</span></a>
+    </nav>
+    <div class="sb-foot">
+      <a href="/manual.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>User manual</span></a>
+      <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span>Back to website</span></a>
+      <p>Paper trading only · not investment advice</p>
+    </div>
+  </aside>
+  <div id="sb-scrim"></div>
+
+  <header id="topbar">
+    <button id="sb-toggle" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="brand" href="/" aria-label="Gower Street Terminal">
+      <span class="lg-box"><span class="lg-word">Gower Street</span></span>
+      <span class="lg-term">Gower Street Terminal</span>
+    </a>
+    <h1 id="view-title">Overview</h1>
+    <span id="demo-banner" hidden>SIMULATED SHIPS</span>
+    <nav id="tools" aria-label="Tools">
+      <button data-open="flows" title="Daily transits through each chokepoint (IMF PortWatch + this terminal's own counts)">Flows</button>
+      <button data-open="curve" title="Brent & WTI futures curves and spreads">Curve</button>
+      <button data-open="scenario" title="What-if disruption calculator">Scenario</button>
+      <button data-open="research" title="How oil and tanker stocks moved after 20 Persian Gulf / Red Sea incidents since 2019, with an out-of-sample test">Research</button>
+      <button data-open="crisis" title="Replay the 2023-24 Red Sea crisis: transits, prices, and what the desk's playbook would have said">Red Sea 2024</button>
+      <button data-open="settings" title="Phone alerts and data sources">Alerts</button>
+    </nav>
+    <div class="right">
+      <div class="status-wrap">
+        <button id="status-btn" title="Status of every data source">● Data</button>
+        <div id="feeds" class="status-pop" hidden></div>
+      </div>
+      <label class="tog" title="Show only tankers on every map"><input type="checkbox" id="tankers-only" /> Tankers only</label>
+      <label class="tog" title="Beep on new alerts"><input type="checkbox" id="sound" /> Sound</label>
+      <span id="clock">--:--:-- UTC</span>
+    </div>
+  </header>
+
+  <section id="ticker"></section>
+  <section id="infobar">
+    <div id="clocks"></div>
+    <div id="spreads" title="Futures spreads in $/bbl. A positive time spread (backwardation) means oil now costs more than later: a sign of supply stress. Click for the full curve."></div>
+  </section>
+
+  <main id="grid">
+    <section class="panel map-panel" id="p-hormuz" data-zones="HORMUZ,SUEZ">
+      <div class="ph">
+        <span class="zone-tabs"><button data-z="HORMUZ" class="on">Strait of Hormuz</button><button data-z="SUEZ">Suez</button></span>
+        <span class="stats"></span>
+        <span class="ph-actions">
+          <button class="livemap-btn" title="Switch between VesselFinder's live map (wider coverage, their data) and this terminal's own map">Live map</button>
+          <button class="replay-btn" title="Play back the last 24 hours on this terminal's map">Replay</button>
+        </span>
+      </div>
+      <div class="maps"><div class="map" id="map-HORMUZ"></div><div class="map" id="map-SUEZ" hidden></div></div>
+      <div class="replay-bar" hidden></div>
+    </section>
+    <section class="panel map-panel" id="p-bab" data-zones="BAB,CAPE">
+      <div class="ph">
+        <span class="zone-tabs"><button data-z="BAB" class="on">Bab el-Mandeb</button><button data-z="CAPE">Cape of Good Hope</button></span>
+        <span class="stats"></span>
+        <span class="ph-actions">
+          <button class="livemap-btn" title="Switch between VesselFinder's live map (wider coverage, their data) and this terminal's own map">Live map</button>
+          <button class="replay-btn" title="Play back the last 24 hours on this terminal's map">Replay</button>
+        </span>
+      </div>
+      <div class="maps"><div class="map" id="map-BAB"></div><div class="map" id="map-CAPE" hidden></div></div>
+      <div class="replay-bar" hidden></div>
+    </section>
+
+    <section class="panel" id="p-alerts">
+      <div class="ph"><span class="t">Incident alerts <span class="live">● live</span></span><span class="cnt" id="alert-count"></span></div>
+      <div class="list" id="alerts"></div>
+    </section>
+
+    <section class="panel" id="p-analyst">
+      <div class="ph"><span class="t">AI analyst</span>
+        <span class="seg" id="an-tabs"><button data-t="brief" class="on">Brief</button><button data-t="desk">Trade desk</button><button data-t="ask">Ask</button></span>
+        <button id="run-analyst" class="ghost">Run now</button>
+      </div>
+      <div class="body" id="analyst"></div>
+      <div class="body" id="desk" hidden></div>
+      <div class="ask-pane" id="ask" hidden>
+        <div class="ask-log" id="ask-log"></div>
+        <div id="ask-quota" class="ask-quota"></div>
+        <form id="ask-form"><input id="ask-input" autocomplete="off" placeholder="Ask about the live picture… e.g. Why did Brent drop at 14:00?" /><button>ASK</button></form>
+      </div>
+    </section>
+
+    <!-- One feed panel: news, official statements and social posts behind tabs -->
+    <section class="panel" id="p-feed">
+      <div class="ph feed-head">
+        <span class="feed-tabs">
+          <button data-feed="news" class="on">News <b class="n" id="n-news"></b></button>
+          <button data-feed="official">Official <b class="n" id="n-official"></b></button>
+          <button data-feed="social">Social <b class="n" id="n-social"></b></button>
+        </span>
+      </div>
+      <div class="feed-sub" data-for="news">
+        <span class="filters" data-target="news">
+          <button data-f="ALL" class="on">All</button><button data-f="HORMUZ">Hormuz</button><button data-f="BAB">Red Sea</button><button data-f="INCIDENT">Incidents</button>
+        </span>
+      </div>
+      <div class="feed-sub" data-for="official" hidden>
+        <span class="filters" data-target="official">
+          <button data-f="ALL" class="on">All</button><button data-f="HOUTHI">Houthi</button><button data-f="IRAN">Iran</button><button data-f="ISRAEL">Israel</button><button data-f="GULF">Persian Gulf</button><button data-f="UK">UK</button><button data-f="UN">UN</button><button data-f="US">US</button>
+        </span>
+      </div>
+      <div class="feed-sub" data-for="social" hidden>
+        <span class="filters" data-target="social">
+          <button data-f="ALL" class="on">All</button><button data-f="X">X</button><button data-f="Bluesky">Bluesky</button><button data-f="Reddit">Reddit</button><button data-f="Telegram">Telegram</button>
+        </span>
+        <span class="muted unverified">unverified posts</span>
+      </div>
+      <div class="list feed-list" id="news"></div>
+      <div class="list feed-list" id="official" hidden></div>
+      <div class="list feed-list" id="social" hidden></div>
+    </section>
+  </main>
+
+  <!-- Markets page: the live price cards above, plus the market tools -->
+  <section class="page" id="page-markets">
+    <div class="pg-head"><h2>Markets</h2><p>Delayed prices for crude, products, gas, gold and tanker shares. Click any price card above for its full chart with event markers.</p></div>
+    <div class="pg-grid">
+      <button class="pg-card" data-tool="curve"><span class="pg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c4-1 6-9 10-9s5 5 8 5"/><path d="M3 21h18"/></svg></span><b>Futures curve</b><span>Brent and WTI curves and time spreads. Backwardation is the market paying up for oil now: a sign of supply stress.</span><em>Open →</em></button>
+      <button class="pg-card" data-tool="flows"><span class="pg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><b>Chokepoint flows</b><span>Daily transits through each chokepoint from IMF PortWatch, next to this terminal's own live counts.</span><em>Open →</em></button>
+      <button class="pg-card" data-tool="scenario"><span class="pg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><b>Disruption scenario</b><span>What if a chokepoint closes? Size the lost barrels, bypass pipelines and strategic stocks.</span><em>Open →</em></button>
+    </div>
+  </section>
+
+  <!-- Research page: the evidence, replay and manual -->
+  <section class="page" id="page-research">
+    <div class="pg-head"><h2>Research</h2><p>Every idea on the desk is tested on 20 Persian Gulf and Red Sea incidents since 2019, out of sample and after trading costs, including where it failed.</p></div>
+    <div class="pg-grid">
+      <button class="pg-card" data-tool="research"><span class="pg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.3M14 9.3V2M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.5 16h13"/></svg></span><b>Event study &amp; backtest</b><span>How oil and tanker shares moved after each incident, the out-of-sample test, and the AI desk backtested on the same events.</span><em>Open →</em></button>
+      <button class="pg-card" data-tool="crisis"><span class="pg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/></svg></span><b>Red Sea 2024 replay</b><span>Replay the 2023–24 Red Sea crisis day by day: transits, prices and what the desk's playbook would have said.</span><em>Open →</em></button>
+      <button class="pg-card" data-tool="settings"><span class="pg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><b>Phone alerts &amp; sources</b><span>Get critical incidents on your phone, and see every data source and its status.</span><em>Open →</em></button>
+      <a class="pg-card" href="/manual.pdf" target="_blank" rel="noopener"><span class="pg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>User manual</b><span>A 16-page guide to every part of the terminal, as a PDF.</span><em>Download →</em></a>
+    </div>
+  </section>
+
+  <section id="breaking" aria-label="Breaking news">
+    <span class="bk-label">● BREAKING</span>
+    <div class="bk-viewport"><div class="bk-track"></div></div>
+  </section>
+
+  <footer id="footer">
+    <span>© 2026 Mohammadamin Zare · University College London · All rights reserved</span>
+    <span class="muted">Delayed third-party data and AI analysis · not investment advice</span>
+  </footer>
+
+  <div id="flash"></div>
+
+  <!-- Generic tool window (flows / curve / scenario / alert settings) -->
+  <div id="tool-modal" class="overlay" hidden>
+    <div class="tm-box" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+      <div class="cm-head"><div><div id="tm-title" class="cm-title"></div><div id="tm-sub" class="cm-sub"></div></div><button id="tm-close" title="Close (Esc)">✕</button></div>
+      <div id="tm-body" class="tm-body"></div>
+    </div>
+  </div>
+
+  <div id="chart-modal" hidden>
+    <div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+      <div class="cm-head">
+        <div>
+          <div id="cm-title" class="cm-title"></div>
+          <div id="cm-sub" class="cm-sub"></div>
+        </div>
+        <div id="cm-quote" class="cm-quote"></div>
+        <button id="cm-close" title="Close (Esc)">✕</button>
+      </div>
+      <div class="cm-controls">
+        <span class="filters" id="cm-range">
+          <button data-r="1d" class="on">1D</button><button data-r="5d">5D</button><button data-r="1mo">1M</button><button data-r="6mo">6M</button><button data-r="1y">1Y</button><button data-r="5y">5Y</button>
+        </span>
+        <span class="filters" id="cm-type"><button data-t="candle" class="on">CANDLES</button><button data-t="line">LINE</button></span>
+        <label class="tog"><input type="checkbox" id="cm-events" checked /> EVENT MARKERS</label>
+        <span id="cm-readout" class="cm-readout"></span>
+      </div>
+      <div class="cm-body">
+        <div class="cm-chartwrap"><div id="cm-chart"></div><div id="cm-msg" class="cm-msg"></div></div>
+        <aside class="cm-side">
+          <div class="sec">STATISTICS</div>
+          <table id="cm-stats" class="cm-stats"></table>
+          <div class="sec">EVENTS IN THIS WINDOW</div>
+          <div id="cm-events-list" class="cm-events"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="/app.js"></script>
+  <script src="/chart.js"></script>
+  <script src="/tools.js"></script>
+  <script src="/desk.js"></script>
+  <script src="/research.js"></script>
+  <script src="/replay.js"></script>
+  <script src="/breaking.js"></script>
+  <script src="/overview.js"></script>
+  <script src="/nav.js"></script>
+</body>
+</html>

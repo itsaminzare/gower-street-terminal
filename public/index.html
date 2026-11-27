@@ -3,186 +3,181 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="author" content="Mohammadamin Zare, University College London" />
-  <meta name="copyright" content="© 2026 Mohammadamin Zare, University College London. All rights reserved." />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f3f6f0" />
-  <title>Gower Street Terminal — Hormuz / Bab el-Mandeb</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>Gower Street · Real-time risk intelligence for the world's oil chokepoints</title>
+  <meta name="description" content="Gower Street tracks every tanker through Hormuz, Bab el-Mandeb, Suez and the Cape, flags incidents as they happen, and gives traders an AI desk that is checked by code and approved by a human." />
+  <meta name="author" content="Mohammadamin Zare, University College London" />
+  <meta name="theme-color" content="#f4f6f1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/style.css" />
-  <link rel="stylesheet" href="/theme.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" />
+  <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
-  <header id="topbar">
-    <a class="brand" href="/" aria-label="Gower Street Terminal">
-      <span class="lg-box"><span class="lg-word">Gower Street</span></span>
-      <span class="lg-term">Gower Street Terminal</span>
-    </a>
-    <span id="demo-banner" hidden>SIMULATED SHIPS</span>
-    <nav id="tools" aria-label="Tools">
-      <button data-open="flows" title="Daily transits through each chokepoint (IMF PortWatch + this terminal's own counts)">Flows</button>
-      <button data-open="curve" title="Brent & WTI futures curves and spreads">Curve</button>
-      <button data-open="scenario" title="What-if disruption calculator">Scenario</button>
-      <button data-open="research" title="How oil and tanker stocks moved after 20 Persian Gulf / Red Sea incidents since 2019, with an out-of-sample test">Research</button>
-      <button data-open="crisis" title="Replay the 2023-24 Red Sea crisis: transits, prices, and what the desk's playbook would have said">Red Sea 2024</button>
-      <button data-open="settings" title="Phone alerts and data sources">Alerts</button>
-    </nav>
-    <div class="right">
-      <div class="status-wrap">
-        <button id="status-btn" title="Status of every data source">● Data</button>
-        <div id="feeds" class="status-pop" hidden></div>
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Gower Street home"><span class="lg-box"><span class="lg-word">Gower Street</span></span></a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#product">Product</a>
+        <a href="#how">How it works</a>
+        <a href="/research">Research</a>
+        <a href="/about">About</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-primary btn-sm" href="/app">Open the terminal <span class="arr">→</span></a>
+        <button class="nav-burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
-      <label class="tog" title="Show only tankers on every map"><input type="checkbox" id="tankers-only" /> Tankers only</label>
-      <label class="tog" title="Beep on new alerts"><input type="checkbox" id="sound" /> Sound</label>
-      <span id="clock">--:--:-- UTC</span>
     </div>
   </header>
 
-  <section id="ticker"></section>
-  <section id="infobar">
-    <div id="clocks"></div>
-    <div id="spreads" title="Futures spreads in $/bbl. A positive time spread (backwardation) means oil now costs more than later: a sign of supply stress. Click for the full curve."></div>
-  </section>
-
-  <main id="grid">
-    <section class="panel map-panel" id="p-hormuz" data-zones="HORMUZ,SUEZ">
-      <div class="ph">
-        <span class="zone-tabs"><button data-z="HORMUZ" class="on">Strait of Hormuz</button><button data-z="SUEZ">Suez</button></span>
-        <span class="stats"></span>
-        <span class="ph-actions">
-          <button class="livemap-btn" title="Switch between VesselFinder's live map (wider coverage, their data) and this terminal's own map">Live map</button>
-          <button class="replay-btn" title="Play back the last 24 hours on this terminal's map">Replay</button>
-        </span>
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wrap">
+        <span class="eyebrow"><span class="dot" id="hero-dot"></span><span id="hero-eyebrow">Live · tracking four oil chokepoints</span></span>
+        <h1>Real-time risk intelligence for the world's <span class="soft">oil chokepoints</span>.</h1>
+        <p class="lede">Gower Street tracks every tanker through Hormuz, Bab el-Mandeb, Suez and the Cape, flags incidents the moment they happen, and gives traders an AI desk that is checked by code and approved by a human.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/app">Open the terminal <span class="arr">→</span></a>
+          <a class="btn btn-glass" href="#how">See how it works</a>
+        </div>
+        <p class="hero-note">Free to use · no sign-up · paper trading only</p>
+        <div class="live-strip" id="live-strip" aria-live="polite"><span class="chip"><span class="skeleton"></span></span><span class="chip"><span class="skeleton"></span></span><span class="chip"><span class="skeleton"></span></span></div>
       </div>
-      <div class="maps"><div class="map" id="map-HORMUZ"></div><div class="map" id="map-SUEZ" hidden></div></div>
-      <div class="replay-bar" hidden></div>
-    </section>
-    <section class="panel map-panel" id="p-bab" data-zones="BAB,CAPE">
-      <div class="ph">
-        <span class="zone-tabs"><button data-z="BAB" class="on">Bab el-Mandeb</button><button data-z="CAPE">Cape of Good Hope</button></span>
-        <span class="stats"></span>
-        <span class="ph-actions">
-          <button class="livemap-btn" title="Switch between VesselFinder's live map (wider coverage, their data) and this terminal's own map">Live map</button>
-          <button class="replay-btn" title="Play back the last 24 hours on this terminal's map">Replay</button>
-        </span>
-      </div>
-      <div class="maps"><div class="map" id="map-BAB"></div><div class="map" id="map-CAPE" hidden></div></div>
-      <div class="replay-bar" hidden></div>
-    </section>
-
-    <section class="panel" id="p-alerts">
-      <div class="ph"><span class="t">Incident alerts <span class="live">● live</span></span><span class="cnt" id="alert-count"></span></div>
-      <div class="list" id="alerts"></div>
-    </section>
-
-    <section class="panel" id="p-analyst">
-      <div class="ph"><span class="t">AI analyst</span>
-        <span class="seg" id="an-tabs"><button data-t="brief" class="on">Brief</button><button data-t="desk">Trade desk</button><button data-t="ask">Ask</button></span>
-        <button id="run-analyst" class="ghost">Run now</button>
-      </div>
-      <div class="body" id="analyst"></div>
-      <div class="body" id="desk" hidden></div>
-      <div class="ask-pane" id="ask" hidden>
-        <div class="ask-log" id="ask-log"></div>
-        <div id="ask-quota" class="ask-quota"></div>
-        <form id="ask-form"><input id="ask-input" autocomplete="off" placeholder="Ask about the live picture… e.g. Why did Brent drop at 14:00?" /><button>ASK</button></form>
+      <div class="shot-wrap reveal">
+        <div class="browser">
+          <div class="browser-bar"><i></i><i></i><i></i><span>gower-street-terminal-sg.onrender.com/app</span></div>
+          <img src="/img/app-overview.png" alt="The Gower Street Terminal overview: chokepoint risk cards, live prices, the AI analyst, incident alerts and news" width="1440" height="900" />
+        </div>
       </div>
     </section>
 
-    <!-- One feed panel: news, official statements and social posts behind tabs -->
-    <section class="panel" id="p-feed">
-      <div class="ph feed-head">
-        <span class="feed-tabs">
-          <button data-feed="news" class="on">News <b class="n" id="n-news"></b></button>
-          <button data-feed="official">Official <b class="n" id="n-official"></b></button>
-          <button data-feed="social">Social <b class="n" id="n-social"></b></button>
-        </span>
+    <!-- PRODUCT -->
+    <section class="block" id="product">
+      <div class="wrap">
+        <div class="kicker reveal">The product</div>
+        <h2 class="reveal">Everything a desk needs when a chokepoint shuts.</h2>
+        <p class="sub reveal">About a fifth of the world's oil passes through the Strait of Hormuz alone. When a chokepoint is threatened, prices move in minutes. Terminal puts the ships, the news and the markets on one screen, with an AI analyst that shows its working.</p>
+        <div class="features">
+          <article class="fcard reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.4 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.3 2.8 7.8"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M12 10v4M12 2v3"/></svg></div>
+            <h3>Live ship tracking</h3><p>Every tanker in four chokepoints from live AIS, with transit counts, a 24-hour replay and a wider live map.</p></article>
+          <article class="fcard reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+            <h3>Incident detection</h3><p>Ships going dark, sudden stops in the lane, GPS jamming, sanctioned tankers and ship-to-ship transfers, flagged automatically.</p></article>
+          <article class="fcard reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg></div>
+            <h3>Verified information</h3><p>Credited news from named outlets, official statements labelled by who said them, and social posts clearly marked unverified.</p></article>
+          <article class="fcard reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
+            <h3>Market context</h3><p>Brent, WTI, products, gas, gold and tanker shares, the futures curve, chokepoint flows and a disruption calculator.</p></article>
+          <article class="fcard reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+            <h3>AI analyst</h3><p>Claude reads the live picture and writes a sourced risk brief every hour, and answers your questions from the same data.</p></article>
+          <article class="fcard reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2.5"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <h3>An AI desk with guardrails</h3><p>The agent proposes paper trades. Code prices them, enforces hard risk limits and logs every step. Nothing trades until a human approves.</p></article>
+        </div>
       </div>
-      <div class="feed-sub" data-for="news">
-        <span class="filters" data-target="news">
-          <button data-f="ALL" class="on">All</button><button data-f="HORMUZ">Hormuz</button><button data-f="BAB">Red Sea</button><button data-f="INCIDENT">Incidents</button>
-        </span>
+    </section>
+
+    <!-- TOUR -->
+    <section class="block center" id="tour" style="padding-top:20px">
+      <div class="wrap">
+        <div class="kicker reveal">See it in action</div>
+        <h2 class="reveal">One terminal, every angle.</h2>
+        <div class="tour-tabs reveal" role="tablist">
+          <button class="on" data-img="/img/app-overview.png" data-cap="The overview: risk at each chokepoint, live prices, the AI brief, incident alerts and the news, on one page.">Overview</button>
+          <button data-img="/img/app-ships.png" data-cap="Live ships: tankers and other vessels in each chokepoint on a nautical chart, with the shipping lanes outlined.">Live ships</button>
+          <button data-img="/img/app-desk.png" data-cap="The AI trade desk: proposals with their maths, the risk checks they passed, and the human decision.">AI trade desk</button>
+          <button data-img="/img/app-alerts.png" data-cap="Incident alerts beside the maps: every alert can be located on the chart in one click.">Alerts</button>
+        </div>
+        <div class="shot-wrap reveal" style="margin-top:0;padding:0">
+          <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>gower-street-terminal-sg.onrender.com/app</span></div>
+            <img id="tour-img" src="/img/app-overview.png" alt="Gower Street Terminal" width="1440" height="900" loading="lazy" /></div>
+        </div>
+        <p class="tour-cap" id="tour-cap">The overview: risk at each chokepoint, live prices, the AI brief, incident alerts and the news, on one page.</p>
       </div>
-      <div class="feed-sub" data-for="official" hidden>
-        <span class="filters" data-target="official">
-          <button data-f="ALL" class="on">All</button><button data-f="HOUTHI">Houthi</button><button data-f="IRAN">Iran</button><button data-f="ISRAEL">Israel</button><button data-f="GULF">Persian Gulf</button><button data-f="UK">UK</button><button data-f="UN">UN</button><button data-f="US">US</button>
-        </span>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="block" id="how">
+      <div class="wrap">
+        <div class="kicker reveal">How it works</div>
+        <h2 class="reveal">AI for judgement. Code for the numbers. A human for the decision.</h2>
+        <p class="sub reveal">The model never sets a price or a limit. It reads the situation and argues a view; everything that can be computed is computed, checked and written down.</p>
+        <div class="steps">
+          <div class="step reveal"><div class="num" data-n="1"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <h3>Watch</h3><p>Live ship positions, prices, news and official statements stream in from public and official sources.</p></div>
+          <div class="step reveal"><div class="num" data-n="2"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+            <h3>Detect</h3><p>Rules flag what matters: a ship going dark, a collapse in transits, a sanctioned tanker in the lane.</p></div>
+          <div class="step reveal"><div class="num" data-n="3"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg></div>
+            <h3>Propose</h3><p>Claude weighs the evidence against 20 past incidents and proposes a trade, with its reasoning and sources.</p></div>
+          <div class="step reveal"><div class="num" data-n="4"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <h3>Approve</h3><p>Code prices it and checks every limit. A person approves or rejects. Every step goes in the audit log.</p></div>
+        </div>
+        <div class="guard reveal">
+          <div><h3>Guardrails, enforced in code</h3><p>Whatever the model says, a trade that breaks any of these is blocked.</p></div>
+          <div class="pills"><span>≤ 1% of book per trade</span><span>≤ 3% open in total</span><span>≤ 2% per risk group</span><span>Positive expected value after costs</span><span>Confidence capped at history + 25 pts</span><span>Stops outside normal noise</span><span>Human approval for every trade</span><span>Kill switch</span><span>Full audit log</span></div>
+        </div>
       </div>
-      <div class="feed-sub" data-for="social" hidden>
-        <span class="filters" data-target="social">
-          <button data-f="ALL" class="on">All</button><button data-f="X">X</button><button data-f="Bluesky">Bluesky</button><button data-f="Reddit">Reddit</button><button data-f="Telegram">Telegram</button>
-        </span>
-        <span class="muted unverified">unverified posts</span>
+    </section>
+
+    <!-- LIVE NOW -->
+    <section class="block" id="live" style="padding-top:40px">
+      <div class="wrap">
+        <div class="kicker reveal">Right now</div>
+        <h2 class="reveal">The four chokepoints, live.</h2>
+        <p class="sub reveal">Each rating follows a stated rule: tanker transits against their 90-day average, serious incidents in the last 24 hours, and sanctioned ships in the area.</p>
+        <div class="zones" id="zones"></div>
+        <p class="updated" id="zones-updated"></p>
       </div>
-      <div class="list feed-list" id="news"></div>
-      <div class="list feed-list" id="official" hidden></div>
-      <div class="list feed-list" id="social" hidden></div>
+    </section>
+
+    <!-- EVIDENCE -->
+    <section class="band" id="evidence">
+      <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wrap">
+        <div class="kicker reveal">The evidence</div>
+        <h2 class="reveal">We test our ideas, and we publish the failures.</h2>
+        <p class="sub reveal">Every rule on the desk was tested on past crises, out of sample and after trading costs. Where something showed no edge, we say so.</p>
+        <div class="stats">
+          <div class="stat reveal"><b>20</b><p>Persian Gulf and Red Sea incidents studied since 2019, from tanker seizures to state strikes.</p></div>
+          <div class="stat reveal"><b><em>+3.9</em> pp</b><p>Fading escalation beat buy-and-hold per incident over 20 trading days, out of sample: right 9 times in 14.</p></div>
+          <div class="stat reveal"><b>100<em>%</em></b><p>of trades need a person's approval. The AI on its own showed no proven edge, so it never trades by itself.</p></div>
+        </div>
+        <div style="margin-top:40px" class="reveal"><a class="btn btn-glass" href="/research">Read the research <span class="arr">→</span></a></div>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <section class="block center" style="padding-bottom:60px">
+      <div class="wrap">
+        <div class="kicker reveal">Built on open and official data</div>
+        <h2 class="reveal" style="font-size:clamp(26px,3vw,36px)">Every number has a source you can check.</h2>
+        <div class="sources reveal"><span>AIS ship positions · aisstream.io</span><span>Chokepoint transits · IMF PortWatch</span><span>Sanctions · US Treasury OFAC</span><span>Prices · Yahoo Finance &amp; CNBC</span><span>News · named outlets, credited</span><span>Analysis · Anthropic Claude</span></div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="wrap" style="padding-bottom:40px">
+      <div class="cta reveal">
+        <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="kicker">Gower Street Terminal</div>
+        <h2>See the Strait of Hormuz right now.</h2>
+        <p class="sub" style="margin:0 auto 32px">Open the terminal in your browser. No account, no download.</p>
+        <a class="btn btn-primary" href="/app">Open the terminal <span class="arr">→</span></a>
+      </div>
     </section>
   </main>
 
-  <section id="breaking" aria-label="Breaking news">
-    <span class="bk-label">● BREAKING</span>
-    <div class="bk-viewport"><div class="bk-track"></div></div>
-  </section>
-
-  <footer id="footer">
-    <span>© 2026 Mohammadamin Zare · University College London · All rights reserved</span>
-    <span class="muted">Delayed third-party data and AI analysis · not investment advice</span>
+  <footer class="site">
+    <div class="wrap">
+      <div class="cols">
+        <div><span class="lg-box"><span class="lg-word">Gower Street</span></span><p class="tag">Risk intelligence for the world's oil chokepoints. Built at University College London.</p></div>
+        <div><h4>Product</h4><a href="/app">Terminal</a><a href="/app#/desk">AI trade desk</a><a href="/manual.pdf" target="_blank" rel="noopener">User manual</a></div>
+        <div><h4>Company</h4><a href="/research">Research</a><a href="/about">About</a></div>
+        <div><h4>Code</h4><a href="https://github.com/itsaminzare/gower-street-terminal" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+      <div class="legal"><span>© 2026 Mohammadamin Zare · University College London</span><span>Delayed third-party data and AI analysis · paper trading only · not investment advice</span></div>
+    </div>
   </footer>
-
-  <div id="flash"></div>
-
-  <!-- Generic tool window (flows / curve / scenario / alert settings) -->
-  <div id="tool-modal" class="overlay" hidden>
-    <div class="tm-box" role="dialog" aria-modal="true" aria-labelledby="tm-title">
-      <div class="cm-head"><div><div id="tm-title" class="cm-title"></div><div id="tm-sub" class="cm-sub"></div></div><button id="tm-close" title="Close (Esc)">✕</button></div>
-      <div id="tm-body" class="tm-body"></div>
-    </div>
-  </div>
-
-  <div id="chart-modal" hidden>
-    <div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cm-title">
-      <div class="cm-head">
-        <div>
-          <div id="cm-title" class="cm-title"></div>
-          <div id="cm-sub" class="cm-sub"></div>
-        </div>
-        <div id="cm-quote" class="cm-quote"></div>
-        <button id="cm-close" title="Close (Esc)">✕</button>
-      </div>
-      <div class="cm-controls">
-        <span class="filters" id="cm-range">
-          <button data-r="1d" class="on">1D</button><button data-r="5d">5D</button><button data-r="1mo">1M</button><button data-r="6mo">6M</button><button data-r="1y">1Y</button><button data-r="5y">5Y</button>
-        </span>
-        <span class="filters" id="cm-type"><button data-t="candle" class="on">CANDLES</button><button data-t="line">LINE</button></span>
-        <label class="tog"><input type="checkbox" id="cm-events" checked /> EVENT MARKERS</label>
-        <span id="cm-readout" class="cm-readout"></span>
-      </div>
-      <div class="cm-body">
-        <div class="cm-chartwrap"><div id="cm-chart"></div><div id="cm-msg" class="cm-msg"></div></div>
-        <aside class="cm-side">
-          <div class="sec">STATISTICS</div>
-          <table id="cm-stats" class="cm-stats"></table>
-          <div class="sec">EVENTS IN THIS WINDOW</div>
-          <div id="cm-events-list" class="cm-events"></div>
-        </aside>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-  <script src="/app.js"></script>
-  <script src="/chart.js"></script>
-  <script src="/tools.js"></script>
-  <script src="/desk.js"></script>
-  <script src="/research.js"></script>
-  <script src="/replay.js"></script>
-  <script src="/breaking.js"></script>
-  <script src="/overview.js"></script>
+  <script src="/site.js"></script>
 </body>
 </html>
