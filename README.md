@@ -1,15 +1,24 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Gower Street" width="440">
+  <a href="https://gower-street-terminal-sg.onrender.com"><img src="docs/logo.png" alt="gowerstreet" width="520"></a>
 </p>
 
 <h1 align="center">Gower Street Terminal</h1>
 
+<p align="center"><b>Real-time risk intelligence for the world's oil chokepoints.</b></p>
+
 <p align="center">
-  <b>Website: <a href="https://gower-street-terminal-sg.onrender.com">gower-street-terminal-sg.onrender.com</a> · Terminal: <a href="https://gower-street-terminal-sg.onrender.com/app">/app</a></b><br>
+  <a href="https://gower-street-terminal-sg.onrender.com"><b>Website</b></a> ·
+  <a href="https://gower-street-terminal-sg.onrender.com/app"><b>Open the terminal</b></a> ·
+  <a href="docs/Gower-Street-Terminal-Manual.pdf"><b>User manual</b></a> ·
+  <a href="https://gower-street-terminal-sg.onrender.com/research"><b>Research</b></a><br>
   <i>Free hosting, so the first load after a quiet spell can take up to a minute.</i>
 </p>
 
-A real-time maritime-risk terminal for the world's oil chokepoints: the **Strait of Hormuz**, **Bab el-Mandeb**, the **Suez Canal** and the **Cape of Good Hope**. It brings together live shipping data, verified news and official statements, energy prices, and an AI trading agent whose every proposal is computed, risk-checked and audited in code, and approved by a human.
+<p align="center">
+  <a href="https://gower-street-terminal-sg.onrender.com"><img src="docs/site-hero.jpg" alt="The Gower Street website" width="900"></a>
+</p>
+
+Gower Street tracks every tanker through the **Strait of Hormuz**, **Bab el-Mandeb**, the **Suez Canal** and the **Cape of Good Hope**, flags incidents the moment they happen, and gives traders an AI desk whose every proposal is computed, risk-checked and audited in code, and approved by a human. It brings together live shipping data, verified news and official statements, and energy prices.
 
 Built by **Mohammadamin Zare** at University College London. The idea came from a simple question: when a tanker is hit in the Persian Gulf, what should a trader actually do, and how would they know whether they were right?
 
@@ -17,18 +26,29 @@ Built by **Mohammadamin Zare** at University College London. The idea came from 
 
 <p align="center">
   <a href="docs/gower-street-promo.mp4">
-    <img src="docs/promo.webp" alt="Gower Street Terminal in 35 seconds" width="900">
+    <img src="docs/promo.webp" alt="Gower Street Terminal tour" width="900">
   </a><br>
-  <b><a href="docs/gower-street-promo.mp4">▶ Watch in full HD (35 s)</a></b>
+  <b><a href="docs/gower-street-promo.mp4">▶ Watch in full HD</a></b>
 </p>
+
+## Website and app
+
+The address opens the **website**: what the product does, how it works, live numbers for each chokepoint, the research and the team. **Open the terminal** goes to the **app** at `/app`, which has a sidebar of pages:
+
+| | |
+|---|---|
+| <img src="public/img/app-overview.png" alt="Overview page"><br>**Overview**: prices, a risk card for each chokepoint, Claude's brief, alerts and news | <img src="public/img/app-ships.png" alt="Live ships page"><br>**Live ships**: AIS positions on a nautical chart, shipping lanes outlined |
+| <img src="public/img/app-alerts.png" alt="Alerts page"><br>**Alerts**: every incident, beside the maps so it can be located | <img src="public/img/app-desk.png" alt="AI trade desk page"><br>**AI trade desk**: proposals, risk checks and the human decision |
+
+Also: **Markets** (prices, futures curve, chokepoint flows, disruption scenario), **News & statements** (credited news, official statements from every side, social posts) and **Research** (the event study and a day-by-day replay of the 2023–24 Red Sea crisis). On a phone, the sidebar opens from a menu button.
 
 ## User manual
 
 <a href="docs/Gower-Street-Terminal-Manual.pdf"><img src="docs/manual-cover.png" alt="Getting started on Gower Street Terminal" width="200" align="right"></a>
 
-**[Getting started on Gower Street Terminal](docs/Gower-Street-Terminal-Manual.pdf)** (PDF, 16 pages) walks through every part of the screen: the risk banner, ship maps, incident alerts, the AI trade desk and its risk limits, the news and official feeds, each tool, a quick reference and the evidence.
+**[Getting started on Gower Street Terminal](docs/Gower-Street-Terminal-Manual.pdf)** (PDF, 16 pages) walks through the website and every page of the app: the chokepoint risk cards, ship maps, incident alerts, the AI trade desk and its risk limits, the AI analyst, markets, news and official statements, the research, using it on a phone, a quick reference and the evidence.
 
-It can also be downloaded inside the terminal from the **Manual** button in the top menu.
+It can also be downloaded inside the terminal from **User manual** at the bottom of the sidebar.
 
 <br clear="right">
 
@@ -113,7 +133,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:8787. `npm run demo` runs with clearly labelled simulated ships instead of live AIS.
+Open http://localhost:8787 for the website and http://localhost:8787/app for the terminal. `npm run demo` runs with clearly labelled simulated ships instead of live AIS.
 
 Copy `.env.example` to `.env` to add keys. All are optional; any panel without its key says so instead of showing invented data.
 
@@ -125,6 +145,8 @@ Copy `.env.example` to `.env` to add keys. All are optional; any panel without i
 | `X_BEARER_TOKEN`, `BSKY_HANDLE` / `BSKY_APP_PASSWORD`, `TELEGRAM_CHANNELS` | Social sources |
 
 `render.yaml` deploys it to Render's free plan; a `Dockerfile` is included for other hosts.
+
+**Manual and videos.** The user manual's source is [`docs/manual/manual.html`](docs/manual/manual.html). [`scripts/media/`](scripts/media) rebuilds the PDF (`build-manual.mjs`) and the promo videos from the live site (`record-tour.mjs`, `promo-cards.mjs`, `assemble-promo.mjs`). These need `playwright-core`, Google Chrome and ffmpeg, which the app itself does not use.
 
 ## Data sources
 

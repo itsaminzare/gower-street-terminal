@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Mohammadamin Zare, University College London. All rights reserved. See LICENSE. -->
+<!-- Source of docs/Gower-Street-Terminal-Manual.pdf. Build: node scripts/media/build-manual.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Getting started on Gower Street Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=block" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink: #0c1a13; --ink-2: #3a4a41; --muted: #74827a; --green: #0e9f6e; --green-ink: #05603f; --soft: #e3f7ec; --line: rgba(18, 48, 32, .12); --bg: #f4f6f1;
+    --red: #b42318; --red-soft: #fdecec; --amber: #92400e; --amber-soft: #fdf3e2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); font: 9.6pt/1.55 Inter, "Segoe UI", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 17mm 17mm 15mm; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+  .page:last-child { page-break-after: auto; }
+  .foot { position: absolute; left: 17mm; right: 17mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3mm; }
+  .wm { font-weight: 700; letter-spacing: -.055em; }
+  .kicker { font: 600 7.8pt "JetBrains Mono", monospace; letter-spacing: 1.6px; text-transform: uppercase; color: var(--green-ink); margin-bottom: 3mm; }
+  h2 { font: 700 22pt/1.1 Inter; letter-spacing: -.035em; margin: 0 0 4mm; }
+  h3 { font: 600 11.5pt Inter; letter-spacing: -.01em; margin: 6mm 0 2mm; }
+  p { margin: 0 0 3mm; color: var(--ink-2); }
+  .lead { font-size: 11pt; line-height: 1.55; color: var(--ink-2); margin-bottom: 6mm; }
+  b, strong { color: var(--ink); }
+  .shot { border-radius: 4mm; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 2mm 6mm rgba(16, 40, 28, .1); margin: 2mm 0 2mm; background: #fff; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot.crop img { width: 100%; object-fit: cover; object-position: top left; }
+  .cap { font-size: 8pt; color: var(--muted); margin: 0 0 4mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.8pt; }
+  th { text-align: left; font: 600 7pt "JetBrains Mono", monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); }
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .pill { display: inline-block; font: 700 6.8pt "JetBrains Mono", monospace; letter-spacing: .6px; padding: .6mm 2mm; border-radius: 99px; text-transform: uppercase; }
+  .p-n { background: var(--soft); color: var(--green-ink); } .p-e { background: var(--amber-soft); color: var(--amber); } .p-h { background: var(--red-soft); color: var(--red); }
+  .note { background: var(--bg); border-radius: 3mm; padding: 3.5mm 4.5mm; font-size: 8.8pt; color: var(--ink-2); margin: 3mm 0; }
+  .note b { color: var(--green-ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .twoL { display: grid; grid-template-columns: 1.25fr 1fr; gap: 7mm; align-items: start; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; }
+  .step { background: var(--bg); border-radius: 3mm; padding: 3.5mm; font-size: 8.4pt; color: var(--ink-2); }
+  .step i { font: 600 7pt "JetBrains Mono", monospace; letter-spacing: 1px; color: var(--green); font-style: normal; display: block; margin-bottom: 1mm; }
+  .step b { display: block; font-size: 10pt; margin-bottom: 1mm; }
+  .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; font-size: 8.6pt; margin: 2mm 0 4mm; }
+  .limits div { display: flex; justify-content: space-between; gap: 4mm; border-bottom: 1px solid var(--line); padding: 1.6mm 0; color: var(--ink-2); }
+  .limits div b { white-space: nowrap; }
+  /* cover and back */
+  .cover { padding: 0; color: #fff; }
+  .cover .bg { position: absolute; inset: 0; background: url(img/cover-liquid.jpg) center/cover; }
+  .cover .shade { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(2, 22, 14, .72), rgba(2, 22, 14, .25) 50%, rgba(2, 22, 14, .78)); }
+  .cover .in { position: absolute; inset: 0; padding: 20mm 18mm; display: flex; flex-direction: column; }
+  .cover .wm { font-size: 22pt; color: #fff; }
+  .cover .k { margin-top: auto; font: 600 8.5pt "JetBrains Mono", monospace; letter-spacing: 2px; text-transform: uppercase; color: #86efac; }
+  .cover h1 { font: 700 40pt/1.02 Inter; letter-spacing: -.045em; margin: 5mm 0 6mm; color: #fff; }
+  .cover .sub { font-size: 12pt; line-height: 1.5; color: rgba(236, 253, 245, .86); max-width: 150mm; }
+  .cover .bot { margin-top: 18mm; display: flex; justify-content: space-between; font-size: 9pt; color: rgba(236, 253, 245, .8); border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 4mm; }
+  .toc { margin-top: 6mm; }
+  .toc div { display: grid; grid-template-columns: 14mm 1fr 10mm; padding: 3.2mm 0; border-bottom: 1px solid var(--line); font-size: 10.5pt; }
+  .toc div span:first-child { font: 600 9pt "JetBrains Mono", monospace; color: var(--green); }
+  .toc div span:last-child { text-align: right; color: var(--muted); }
+  .phones { display: flex; gap: 6mm; justify-content: center; margin: 3mm 0; }
+  .phones .shot { width: 52mm; border-radius: 6mm; margin: 0; }
+  .back .row { display: grid; grid-template-columns: 38mm 1fr; padding: 4mm 0; border-top: 1px solid rgba(255, 255, 255, .22); font-size: 11pt; color: #fff; }
+  .back .row span:first-child { font: 600 8pt "JetBrains Mono", monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #86efac; padding-top: 1mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="page cover">
+  <div class="bg"></div><div class="shade"></div>
+  <div class="in">
+    <div class="wm">gowerstreet</div>
+    <div class="k">User manual · Terminal</div>
+    <h1>Getting started on Gower Street Terminal.</h1>
+    <div class="sub">Real-time risk intelligence for the world's oil chokepoints: the Strait of Hormuz, Bab el-Mandeb, the Suez Canal and the Cape of Good Hope.</div>
+    <div class="bot"><span>gower-street-terminal-sg.onrender.com</span><span>Mohammadamin Zare · University College London</span></div>
+  </div>
+</section>
+
+<!-- 2 · CONTENTS -->
+<section class="page">
+  <div class="kicker">Contents</div>
+  <h2>In this guide</h2>
+  <div class="toc">
+    <div><span>01</span><span>About Gower Street Terminal</span><span>3</span></div>
+    <div><span>02</span><span>Getting around: the website and the app</span><span>4</span></div>
+    <div><span>03</span><span>Overview: prices, risk and the desk at a glance</span><span>5</span></div>
+    <div><span>04</span><span>Live ships</span><span>6</span></div>
+    <div><span>05</span><span>Incident alerts</span><span>7</span></div>
+    <div><span>06</span><span>The AI trade desk</span><span>8</span></div>
+    <div><span>07</span><span>AI analyst: Brief and Ask</span><span>9</span></div>
+    <div><span>08</span><span>Markets</span><span>10</span></div>
+    <div><span>09</span><span>News and statements</span><span>11</span></div>
+    <div><span>10</span><span>Research and the Red Sea replay</span><span>12</span></div>
+    <div><span>11</span><span>On your phone, and phone alerts</span><span>13</span></div>
+    <div><span>12</span><span>Quick reference</span><span>14</span></div>
+    <div><span>13</span><span>Evidence, limits and data sources</span><span>15</span></div>
+  </div>
+  <div class="note" style="margin-top:8mm"><b>How to use this guide.</b> Sections 1 and 2 give a five-minute orientation. Each later section covers one page of the app: what it shows, where the data comes from and what you can do with it. Section 12 is a one-page quick reference.<br><br>
+  Open the terminal at <b>gower-street-terminal-sg.onrender.com/app</b>. It runs in any modern browser on a computer, tablet or phone, with no account or download. On the free hosting the first visit after a quiet spell can take up to a minute to wake up.</div>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>2</span></div>
+</section>
+
+<!-- 3 · ABOUT -->
+<section class="page">
+  <div class="kicker">01 · About</div>
+  <h2>What Gower Street Terminal does</h2>
+  <p class="lead">About a fifth of the world's oil passes through the Strait of Hormuz alone. When a tanker is attacked, seized or goes dark in a chokepoint, prices move within minutes. Terminal puts everything a trader needs to judge that moment in one place, and helps decide what, if anything, to do about it.</p>
+  <h3>Four chokepoints</h3>
+  <table>
+    <tr><th>Chokepoint</th><th>Why it matters</th></tr>
+    <tr><td>Strait of Hormuz</td><td>The exit from the Persian Gulf; the single most important oil route in the world.</td></tr>
+    <tr><td>Bab el-Mandeb</td><td>The southern gate of the Red Sea; the target of the 2023–24 attacks on shipping.</td></tr>
+    <tr><td>Suez Canal</td><td>Links the Red Sea and the Mediterranean; traffic falls when Bab el-Mandeb is unsafe.</td></tr>
+    <tr><td>Cape of Good Hope</td><td>The long way round Africa; traffic rises when ships avoid the Red Sea.</td></tr>
+  </table>
+  <h3>What it brings together</h3>
+  <table>
+    <tr><td>Ships</td><td>Live AIS positions, tankers highlighted, a 24-hour replay and transit counts.</td></tr>
+    <tr><td>Incidents</td><td>Automatic alerts for ships going dark, sudden stops, GPS jamming, sanctioned tankers and ship-to-ship transfers.</td></tr>
+    <tr><td>Information</td><td>Credited news, official statements labelled by who said them, and social posts marked unverified.</td></tr>
+    <tr><td>Markets</td><td>Delayed prices for crude, products, gas, gold and tanker shares; the futures curve; chokepoint flows; a disruption calculator.</td></tr>
+    <tr><td>AI analyst</td><td>Claude writes a sourced brief every hour and answers questions from the live data.</td></tr>
+    <tr><td>AI trade desk</td><td>Claude proposes paper trades; code prices them and enforces hard risk limits; a person approves.</td></tr>
+  </table>
+  <div class="note"><b>Paper trading only.</b> No part of the terminal can place a real order. Prices are delayed third-party quotes and nothing here is investment advice.</div>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>3</span></div>
+</section>
+
+<!-- 4 · GETTING AROUND -->
+<section class="page">
+  <div class="kicker">02 · Getting around</div>
+  <h2>The website and the app</h2>
+  <p>The address <b>gower-street-terminal-sg.onrender.com</b> opens the Gower Street website: what the product does, how it works, live numbers for each chokepoint, the research and the team. <b>Open the terminal</b> takes you to the app at <b>/app</b>.</p>
+  <div class="shot crop"><img src="img/app-overview.jpg" alt="" style="height:78mm" /></div>
+  <p class="cap">The app: pages in the sidebar on the left; the page itself on the right; breaking news along the bottom.</p>
+  <h3>The sidebar</h3>
+  <table>
+    <tr><th>Page</th><th>What is on it</th></tr>
+    <tr><td>Overview</td><td>Prices, local clocks and spreads, a risk card for each chokepoint, the AI brief, the latest alerts and the news.</td></tr>
+    <tr><td>Live ships</td><td>The ship maps for all four waterways, side by side.</td></tr>
+    <tr><td>Alerts</td><td>Every incident alert, next to the maps so you can locate it. The number beside it counts alerts in the last 24 hours.</td></tr>
+    <tr><td>AI trade desk</td><td>Proposals, risk checks, open trades, the scoreboard and the audit log. A green badge shows proposals waiting for you.</td></tr>
+    <tr><td>Markets</td><td>Prices, plus the futures curve, chokepoint flows and the disruption scenario.</td></tr>
+    <tr><td>News &amp; statements</td><td>Credited news, official statements from every side, and social posts.</td></tr>
+    <tr><td>Research</td><td>The event study, the Red Sea 2024 replay, phone alerts and this manual.</td></tr>
+  </table>
+  <p>At the top right of every page: <b>Data</b> shows which sources are live; <b>Tankers only</b> hides every other ship on the maps; <b>Sound</b> beeps on new alerts; then the time in UTC. At the bottom of the sidebar: the user manual and the way back to the website.</p>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>4</span></div>
+</section>
+
+<!-- 5 · OVERVIEW -->
+<section class="page">
+  <div class="kicker">03 · Overview</div>
+  <h2>Prices, risk and the desk at a glance</h2>
+  <div class="shot crop"><img src="img/app-overview.jpg" alt="" style="height:62mm;object-position:62% 0" /></div>
+  <p class="cap">The top of the Overview page: prices, clocks and spreads, then a card for each chokepoint and the trade desk.</p>
+  <h3>Prices, clocks and spreads</h3>
+  <p>Each price card shows the last price, the change and a small intraday chart. <b>Click any price</b> for a full chart with candles or a line, ranges from one day to five years, and markers for past incidents. The line below gives local times in Abu Dhabi, London, Riyadh, Sana'a, Tehran and Washington, then futures spreads in $/bbl: a positive time spread (backwardation) means oil now costs more than oil later, a sign the market fears a shortage. Click the spreads for the full curve.</p>
+  <h3>Chokepoint risk cards</h3>
+  <p>Each card shows tanker transits over the last 7 days against the 90-day average (IMF PortWatch), ships tracked now and alerts in the last 24 hours. Hover to see exactly why a card has its level; click it to open that waterway on the Live ships page. The level follows a published rule, not the AI, so anyone can check it:</p>
+  <table>
+    <tr><th>Level</th><th>When</th></tr>
+    <tr><td><span class="pill p-h">High risk</span></td><td>Tanker transits at least 40% below normal, or a critical alert in the last 24 hours.</td></tr>
+    <tr><td><span class="pill p-e">Elevated</span></td><td>Transits 15–40% below normal, three or more warnings in 24 hours, or a sanctioned ship in the area.</td></tr>
+    <tr><td><span class="pill p-n">Normal</span></td><td>None of the above.</td></tr>
+  </table>
+  <p>The <b>AI trade desk</b> card shows whether the desk is on and under human approval (or halted), proposals awaiting a decision, open risk and the paper record. Click it to open the desk.</p>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>5</span></div>
+</section>
+
+<!-- 6 · SHIPS -->
+<section class="page">
+  <div class="kicker">04 · Live ships</div>
+  <h2>Live ships</h2>
+  <div class="shot"><img src="img/app-ships.jpg" alt="" /></div>
+  <p class="cap">The Live ships page: one map per pair of waterways, with the shipping lanes outlined in green.</p>
+  <div class="two">
+    <div>
+      <h3>Two maps, four waterways</h3>
+      <p>The left map shows the Strait of Hormuz or Suez; the right one Bab el-Mandeb or the Cape. Switch with the tabs above each map, which also show how many ships are tracked.</p>
+      <h3>Own map, Live map and Replay</h3>
+      <p><b>Own map</b> draws the terminal's own AIS data, so every ship on it feeds the alerts. <b>Live map</b> switches to VesselFinder's map: wider coverage, but their data, not used by the alerts. <b>Replay</b> plays back the last 24 hours with a time slider.</p>
+    </div>
+    <div>
+      <h3>The key</h3>
+      <table>
+        <tr><td>Orange arrow</td><td>Tanker, pointing where it is heading</td></tr>
+        <tr><td>Other arrows</td><td>Cargo, passenger, fishing, tug, other, or type not yet received</td></tr>
+        <tr><td>Diamond</td><td>Stationary ship</td></tr>
+        <tr><td>Magenta ring</td><td>On the US Treasury OFAC sanctions list</td></tr>
+        <tr><td>Cyan ring</td><td>Possible ship-to-ship transfer</td></tr>
+        <tr><td>Yellow ring</td><td>GPS position jump (jamming or spoofing)</td></tr>
+        <tr><td>Green outline</td><td>The watched waterway; the dashed line is the transit gate</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>Coverage.</b> Free AIS relies on shore receivers, so coverage inside the straits is thin, and ships can go dark on purpose. The terminal shows that gap rather than hiding it. Tick <b>Tankers only</b> to hide everything else.</div>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>6</span></div>
+</section>
+
+<!-- 7 · ALERTS -->
+<section class="page">
+  <div class="kicker">05 · Alerts</div>
+  <h2>Incident alerts</h2>
+  <div class="shot"><img src="img/app-alerts.jpg" alt="" /></div>
+  <p class="cap">The Alerts page: newest first, beside the maps. Click <b>Locate</b> to fly the map to the ship.</p>
+  <p>The terminal watches every ship, price, spread and feed, and raises an alert when something changes. Each one shows its time (UTC), waterway, source and what was detected, with a coloured label: <span class="pill p-h">Critical</span> <span class="pill p-e">Warning</span> or info. Critical alerts also scroll along the breaking strip and can be sent to your phone (section 11).</p>
+  <table>
+    <tr><th>Alert</th><th>Raised when</th></tr>
+    <tr><td>AIS dark</td><td>A tanker under way stops transmitting inside a watched area.</td></tr>
+    <tr><td>GPS jump</td><td>A ship's position leaps impossibly far; several at once suggests jamming.</td></tr>
+    <tr><td>Sanctioned vessel</td><td>A ship matching the OFAC sanctions list appears.</td></tr>
+    <tr><td>Ship-to-ship transfer</td><td>Two ships sit side by side at sea, away from an anchorage.</td></tr>
+    <tr><td>Sudden stop or reversal</td><td>A ship stops abruptly at sea, or turns back sharply at speed.</td></tr>
+    <tr><td>Navigation emergency</td><td>A ship reports "not under command" or a similar status.</td></tr>
+    <tr><td>Transit drop</td><td>IMF PortWatch transits fall well below their 90-day average.</td></tr>
+    <tr><td>Price or spread move</td><td>A price moves 1% or more (critical at 4%), or a futures spread jumps.</td></tr>
+    <tr><td>Reported incident</td><td>A credited outlet or official source reports an incident in a watched area.</td></tr>
+  </table>
+  <div class="note"><b>Detections are leads, not facts.</b> A ship can go dark because of a coverage gap; a GPS jump can be a faulty transponder. Check before acting.</div>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>7</span></div>
+</section>
+
+<!-- 8 · DESK -->
+<section class="page">
+  <div class="kicker">06 · AI trade desk</div>
+  <h2>The AI trade desk</h2>
+  <p>The desk turns events into paper trades a portfolio manager could defend: the AI proposes, code checks every number, and a person decides.</p>
+  <div class="steps">
+    <div class="step"><i>STEP 1</i><b>Claude proposes</b>An instrument, direction, horizon, probability, a historical analogue and its sources.</div>
+    <div class="step"><i>STEP 2</i><b>Code prices it</b>Entry, stop, target, round-trip cost and expected value, with the formula shown.</div>
+    <div class="step"><i>STEP 3</i><b>Code checks it</b>Every hard limit below. A trade that fails any one is blocked.</div>
+    <div class="step"><i>STEP 4</i><b>You decide</b>Approve or reject. Nothing opens without a person, and every action is logged.</div>
+  </div>
+  <div class="shot crop"><img src="img/app-desk.jpg" alt="" style="height:86mm" /></div>
+  <p class="cap">The AI trade desk page: the desk's current view, then a proposal awaiting your decision.</p>
+  <h3>Hard risk limits</h3>
+  <div class="limits">
+    <div><span>Per trade</span><b>≤ 1% of book at risk</b></div><div><span>Open risk</span><b>≤ 3% of book in total</b></div>
+    <div><span>Per risk group</span><b>≤ 2% (crude, tankers, gas, gold)</b></div><div><span>Per instrument</span><b>one position at a time</b></div>
+    <div><span>Expected value</span><b>positive after costs</b></div><div><span>Confidence</span><b>≤ 25 points above history</b></div>
+    <div><span>Stop distance</span><b>≥ ½ a normal move</b></div><div><span>Expiry</span><b>unapproved proposals lapse in 60 min</b></div>
+  </div>
+  <p><b>Approve</b> or <b>Reject</b> each proposal; <b>Close</b> an open trade. The <b>Kill switch</b> halts all new trading; <b>Halt + flatten</b> also closes everything open. Each trade's <b>decision trace</b> links to the exact data the AI saw, and the <b>audit log</b> records every action by the AI, the server or a person. Results are scored in R, multiples of the risk taken.</p>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>8</span></div>
+</section>
+
+<!-- 9 · ANALYST -->
+<section class="page">
+  <div class="kicker">07 · AI analyst</div>
+  <h2>AI analyst: Brief and Ask</h2>
+  <p>The AI analyst panel sits on the Overview page with three tabs: <b>Brief</b>, <b>Trade desk</b> (section 6) and <b>Ask</b>. All three run on Anthropic Claude.</p>
+  <div class="twoL">
+    <div class="shot"><img src="img/app-analyst.jpg" alt="" /></div>
+    <div>
+      <h3 style="margin-top:0">Brief</h3>
+      <p>Claude reads the live ship statistics, alerts, credited headlines, official statements, prices, the futures curve and IMF transit data, and writes a short assessment for each waterway, with a severity and the evidence behind it. It refreshes every hour and after major alerts; <b>Run now</b> asks for a fresh one.</p>
+      <h3>Ask</h3>
+      <p>Ask anything about the live picture in plain English, for example "Why did Brent drop at 14:00?" or "Which tankers went dark in Hormuz today?". Answers come only from the terminal's current data. On the public site each visitor has a small daily number of questions; the counter shows how many are left.</p>
+      <div class="note"><b>Why the AI never sets prices.</b> The analyst may judge what an event means, but every number on the trade desk (levels, costs, expected value, risk) is computed in code, so a model error cannot become a wrong price.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>9</span></div>
+</section>
+
+<!-- 10 · MARKETS -->
+<section class="page">
+  <div class="kicker">08 · Markets</div>
+  <h2>Markets</h2>
+  <div class="shot crop"><img src="img/app-markets.jpg" alt="" style="height:70mm" /></div>
+  <p class="cap">The Markets page: the price cards, then the market tools.</p>
+  <div class="shot crop"><img src="img/win-chart.jpg" alt="" style="height:80mm;object-position:50% 50%" /></div>
+  <p class="cap">Click any price for its chart: candles or line, ranges from one day to five years, statistics, and the incidents in that window.</p>
+  <table>
+    <tr><th>Tool</th><th>What it shows</th></tr>
+    <tr><td>Futures curve</td><td>Brent and WTI curves now and a month ago, with each time spread explained.</td></tr>
+    <tr><td>Chokepoint flows</td><td>Ships per day through each chokepoint with a 7-day average (IMF PortWatch), beside the terminal's own gate counts.</td></tr>
+    <tr><td>Disruption scenario</td><td>Choose a chokepoint, how much flow is lost and for how long; see the net shortfall after bypass pipelines and strategic stocks. Figures are illustrative and use public estimates (US EIA, IEA).</td></tr>
+  </table>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>10</span></div>
+</section>
+
+<!-- 11 · NEWS -->
+<section class="page">
+  <div class="kicker">09 · News and statements</div>
+  <h2>News, official statements and social</h2>
+  <div class="shot crop"><img src="img/app-news.jpg" alt="" style="height:96mm" /></div>
+  <p class="cap">Every item names its source and links to the original.</p>
+  <div class="two">
+    <div>
+      <h3>Three feeds</h3>
+      <p><b>News</b> collects headlines from named outlets and Google News. <b>Official</b> collects what governments and armed groups say themselves. <b>Social</b> follows selected public accounts and channels, always marked unverified. The number on each tab is how many items it holds.</p>
+      <h3>Filters</h3>
+      <p>News: All, Hormuz, Red Sea, Incidents. Official, one per side: Houthi, Iran, Israel, Persian Gulf states, UK, UN and US.</p>
+    </div>
+    <div>
+      <h3>Reading an item</h3>
+      <p>The source, time (UTC), age and waterway sit above each headline; an amber edge marks an incident. Click a headline to open the original article.</p>
+      <div class="note"><b>Why every side?</b> In a crisis each government tells its own story. Seeing Iran, Israel, the Houthis, the Persian Gulf states, the UK, the UN and the US side by side shows where they agree and where they don't.</div>
+      <p><b>Breaking strip:</b> critical alerts, official statements and big price moves scroll along the bottom of every page.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>11</span></div>
+</section>
+
+<!-- 12 · RESEARCH -->
+<section class="page">
+  <div class="kicker">10 · Research</div>
+  <h2>Research and the Red Sea replay</h2>
+  <div class="shot crop"><img src="img/win-research.jpg" alt="" style="height:86mm" /></div>
+  <p class="cap"><b>Event study &amp; backtest:</b> how oil and tanker shares moved after 20 Persian Gulf and Red Sea incidents since 2019, and how the rules and the AI desk did out of sample.</p>
+  <p>Every test is walk-forward: at each incident, a rule may only use incidents before it. Results are after trading costs, with 90% confidence intervals and p-values, and the page says plainly where an idea failed.</p>
+  <div class="shot crop"><img src="img/win-crisis.jpg" alt="" style="height:72mm" /></div>
+  <p class="cap"><b>Red Sea 2024:</b> press play to replay the 2023–24 crisis: ships per day through Bab el-Mandeb, Suez and the Cape, prices, and what the desk's playbook would have said at each step.</p>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>12</span></div>
+</section>
+
+<!-- 13 · PHONE -->
+<section class="page">
+  <div class="kicker">11 · On your phone</div>
+  <h2>On your phone, and phone alerts</h2>
+  <p>The terminal works on any phone. Tap the <b>menu button</b> at the top left to open the sidebar and move between pages; panels stack and the page scrolls.</p>
+  <div class="phones">
+    <div class="shot"><img src="img/phone-app.jpg" alt="" /></div>
+    <div class="shot"><img src="img/phone-menu.jpg" alt="" /></div>
+    <div class="shot"><img src="img/phone-site.jpg" alt="" /></div>
+  </div>
+  <p class="cap" style="text-align:center">The Overview page, the sidebar menu, and the website, on a phone.</p>
+  <h3>Phone alerts</h3>
+  <p>On the Research page, open <b>Phone alerts &amp; sources</b>. Install the free ntfy app and subscribe to the terminal's topic, or connect a Telegram bot; critical alerts and new trade proposals then arrive on your phone with a link back to the terminal. The same window shows the status of every data source.</p>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>13</span></div>
+</section>
+
+<!-- 14 · QUICK REFERENCE -->
+<section class="page">
+  <div class="kicker">12 · Quick reference</div>
+  <h2>Everything at a glance</h2>
+  <table>
+    <tr><th>To…</th><th>Do this</th></tr>
+    <tr><td>See where risk is high</td><td>Overview: read the chokepoint cards; hover one for the reasons.</td></tr>
+    <tr><td>Jump to a waterway</td><td>Click its card, or open Live ships and use the tabs above the maps.</td></tr>
+    <tr><td>Find a ship from an alert</td><td>Click Locate on the alert.</td></tr>
+    <tr><td>Show only tankers</td><td>Tick Tankers only at the top right.</td></tr>
+    <tr><td>Use VesselFinder's map</td><td>Click Live map above a map.</td></tr>
+    <tr><td>Replay the last 24 hours</td><td>Click Replay above a map.</td></tr>
+    <tr><td>Chart a price</td><td>Click its price card.</td></tr>
+    <tr><td>See the futures curve</td><td>Click the spreads line, or Markets → Futures curve.</td></tr>
+    <tr><td>Approve or reject a trade</td><td>AI trade desk page (the green badge counts proposals waiting).</td></tr>
+    <tr><td>Stop all trading</td><td>Kill switch (or Halt + flatten) on the trade desk.</td></tr>
+    <tr><td>Ask a question</td><td>Overview → AI analyst → Ask.</td></tr>
+    <tr><td>Filter official statements</td><td>News &amp; statements → Official, then a side.</td></tr>
+    <tr><td>See the evidence</td><td>Research → Event study, or Red Sea 2024.</td></tr>
+    <tr><td>Get alerts on your phone</td><td>Research → Phone alerts &amp; sources.</td></tr>
+    <tr><td>Hear new alerts</td><td>Tick Sound at the top right.</td></tr>
+    <tr><td>Check the data sources</td><td>Click Data at the top right.</td></tr>
+    <tr><td>Read this manual</td><td>User manual at the bottom of the sidebar.</td></tr>
+  </table>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>14</span></div>
+</section>
+
+<!-- 15 · EVIDENCE -->
+<section class="page">
+  <div class="kicker">13 · Evidence</div>
+  <h2>Evidence and honest limits</h2>
+  <table>
+    <tr><th>Test</th><th>Result (out of sample, after costs)</th></tr>
+    <tr><td>Next-day Brent direction</td><td>5 of 14 correct: no edge.</td></tr>
+    <tr><td>Fading escalation, 20 days</td><td>9 of 14 correct; +1.3% per incident against −2.6% for buy-and-hold. Suggestive, not proof.</td></tr>
+    <tr><td>AI desk (Claude), 20 incidents</td><td>4 trades, 1 won, −0.67% of book: a small loss, no evidence of skill.</td></tr>
+    <tr><td>Sealed hidden test</td><td>No better than buy-and-hold on 60 unseen real-price windows.</td></tr>
+  </table>
+  <p>These results are why the desk is built around human approval and hard limits rather than autonomy: the AI adds judgement, not a proven edge.</p>
+  <h3>Limitations</h3>
+  <p>Free AIS relies on shore receivers and covers little inside the straits; ships also go dark or spoof positions on purpose. Prices are delayed. Detections are leads to investigate, not confirmed events. The historical samples are small, and the AI may already know how past events ended, so the live paper record is the only fully unseen test.</p>
+  <h3>Data sources</h3>
+  <p style="font-size:8.6pt">Yahoo Finance and CNBC (delayed prices) · IMF PortWatch (chokepoint transits) · aisstream.io (AIS) · US Treasury OFAC SDN list (sanctions) · named news outlets, Google News and Reddit (credited headlines) · official government and group channels · VesselFinder (embedded Live map) · Esri, GEBCO, NOAA and OpenSeaMap (map tiles) · US EIA and IEA (scenario defaults) · Anthropic Claude (analysis). Each is used under its provider's terms.</p>
+  <div class="foot"><span>Gower Street Terminal · User manual</span><span>15</span></div>
+</section>
+
+<!-- 16 · BACK -->
+<section class="page cover back">
+  <div class="bg" style="background-position:30% 70%"></div><div class="shade"></div>
+  <div class="in">
+    <div class="wm">gowerstreet</div>
+    <h1 style="margin-top:auto">Take the next step.</h1>
+    <div style="margin-top:8mm">
+      <div class="row"><span>Website</span><span>gower-street-terminal-sg.onrender.com</span></div>
+      <div class="row"><span>Terminal</span><span>gower-street-terminal-sg.onrender.com/app</span></div>
+      <div class="row"><span>Source code</span><span>github.com/itsaminzare/gower-street-terminal</span></div>
+      <div class="row"><span>Built by</span><span>Mohammadamin Zare, University College London</span></div>
+      <div class="row"><span>AI</span><span>Anthropic Claude (live analyst, chat and trade desk)</span></div>
+    </div>
+    <p style="margin-top:10mm;font-size:7.8pt;line-height:1.5;color:rgba(236,253,245,.75)">© 2026 Mohammadamin Zare, University College London. All rights reserved. Gower Street Terminal is a research and education project. It trades on paper only, uses delayed third-party data and AI analysis, and nothing in it or in this guide is investment advice. Third-party names and data belong to their owners and are used under their terms.</p>
+  </div>
+</section>
+
+</body>
+</html>
