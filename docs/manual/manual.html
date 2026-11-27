@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8" />
 <title>Getting started on Gower Street Terminal</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=block" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=block" rel="stylesheet" />
 <style>
   @page { size: A4; margin: 0; }
   :root { --ink: #0c1a13; --ink-2: #3a4a41; --muted: #74827a; --green: #0e9f6e; --green-ink: #05603f; --soft: #e3f7ec; --line: rgba(18, 48, 32, .12); --bg: #f4f6f1;
@@ -16,7 +16,7 @@
   .page:last-child { page-break-after: auto; }
   .foot { position: absolute; left: 17mm; right: 17mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3mm; }
   .wm { font-weight: 700; letter-spacing: -.055em; }
-  .kicker { font: 600 7.8pt "JetBrains Mono", monospace; letter-spacing: 1.6px; text-transform: uppercase; color: var(--green-ink); margin-bottom: 3mm; }
+  .kicker { font: 700 10.5pt Inter; letter-spacing: -.01em; color: var(--green-ink); margin-bottom: 2.5mm; }
   h2 { font: 700 22pt/1.1 Inter; letter-spacing: -.035em; margin: 0 0 4mm; }
   h3 { font: 600 11.5pt Inter; letter-spacing: -.01em; margin: 6mm 0 2mm; }
   p { margin: 0 0 3mm; color: var(--ink-2); }
@@ -27,10 +27,10 @@
   .shot.crop img { width: 100%; object-fit: cover; object-position: top left; }
   .cap { font-size: 8pt; color: var(--muted); margin: 0 0 4mm; }
   table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.8pt; }
-  th { text-align: left; font: 600 7pt "JetBrains Mono", monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); }
+  th { text-align: left; font: 700 8pt Inter; letter-spacing: -.01em; color: var(--muted); padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); }
   td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
   td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
-  .pill { display: inline-block; font: 700 6.8pt "JetBrains Mono", monospace; letter-spacing: .6px; padding: .6mm 2mm; border-radius: 99px; text-transform: uppercase; }
+  .pill { display: inline-block; font: 700 7.6pt Inter; letter-spacing: -.01em; padding: .5mm 2.2mm; border-radius: 99px; }
   .p-n { background: var(--soft); color: var(--green-ink); } .p-e { background: var(--amber-soft); color: var(--amber); } .p-h { background: var(--red-soft); color: var(--red); }
   .note { background: var(--bg); border-radius: 3mm; padding: 3.5mm 4.5mm; font-size: 8.8pt; color: var(--ink-2); margin: 3mm 0; }
   .note b { color: var(--green-ink); }
@@ -38,7 +38,7 @@
   .twoL { display: grid; grid-template-columns: 1.25fr 1fr; gap: 7mm; align-items: start; }
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; }
   .step { background: var(--bg); border-radius: 3mm; padding: 3.5mm; font-size: 8.4pt; color: var(--ink-2); }
-  .step i { font: 600 7pt "JetBrains Mono", monospace; letter-spacing: 1px; color: var(--green); font-style: normal; display: block; margin-bottom: 1mm; }
+  .step i { font: 700 8.5pt Inter; letter-spacing: -.01em; color: var(--green); font-style: normal; display: block; margin-bottom: 1mm; }
   .step b { display: block; font-size: 10pt; margin-bottom: 1mm; }
   .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; font-size: 8.6pt; margin: 2mm 0 4mm; }
   .limits div { display: flex; justify-content: space-between; gap: 4mm; border-bottom: 1px solid var(--line); padding: 1.6mm 0; color: var(--ink-2); }
@@ -49,18 +49,18 @@
   .cover .shade { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(2, 22, 14, .72), rgba(2, 22, 14, .25) 50%, rgba(2, 22, 14, .78)); }
   .cover .in { position: absolute; inset: 0; padding: 20mm 18mm; display: flex; flex-direction: column; }
   .cover .wm { font-size: 22pt; color: #fff; }
-  .cover .k { margin-top: auto; font: 600 8.5pt "JetBrains Mono", monospace; letter-spacing: 2px; text-transform: uppercase; color: #86efac; }
+  .cover .k { margin-top: auto; font: 700 13pt Inter; letter-spacing: -.02em; color: #86efac; }
   .cover h1 { font: 700 40pt/1.02 Inter; letter-spacing: -.045em; margin: 5mm 0 6mm; color: #fff; }
   .cover .sub { font-size: 12pt; line-height: 1.5; color: rgba(236, 253, 245, .86); max-width: 150mm; }
   .cover .bot { margin-top: 18mm; display: flex; justify-content: space-between; font-size: 9pt; color: rgba(236, 253, 245, .8); border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 4mm; }
   .toc { margin-top: 6mm; }
   .toc div { display: grid; grid-template-columns: 14mm 1fr 10mm; padding: 3.2mm 0; border-bottom: 1px solid var(--line); font-size: 10.5pt; }
-  .toc div span:first-child { font: 600 9pt "JetBrains Mono", monospace; color: var(--green); }
+  .toc div span:first-child { font: 700 11pt Inter; letter-spacing: -.02em; color: var(--green); }
   .toc div span:last-child { text-align: right; color: var(--muted); }
   .phones { display: flex; gap: 6mm; justify-content: center; margin: 3mm 0; }
   .phones .shot { width: 52mm; border-radius: 6mm; margin: 0; }
   .back .row { display: grid; grid-template-columns: 38mm 1fr; padding: 4mm 0; border-top: 1px solid rgba(255, 255, 255, .22); font-size: 11pt; color: #fff; }
-  .back .row span:first-child { font: 600 8pt "JetBrains Mono", monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #86efac; padding-top: 1mm; }
+  .back .row span:first-child { font: 700 10.5pt Inter; letter-spacing: -.01em; color: #86efac; }
 </style>
 </head>
 <body>
@@ -228,10 +228,10 @@
   <h2>The AI trade desk</h2>
   <p>The desk turns events into paper trades a portfolio manager could defend: the AI proposes, code checks every number, and a person decides.</p>
   <div class="steps">
-    <div class="step"><i>STEP 1</i><b>Claude proposes</b>An instrument, direction, horizon, probability, a historical analogue and its sources.</div>
-    <div class="step"><i>STEP 2</i><b>Code prices it</b>Entry, stop, target, round-trip cost and expected value, with the formula shown.</div>
-    <div class="step"><i>STEP 3</i><b>Code checks it</b>Every hard limit below. A trade that fails any one is blocked.</div>
-    <div class="step"><i>STEP 4</i><b>You decide</b>Approve or reject. Nothing opens without a person, and every action is logged.</div>
+    <div class="step"><i>Step 1</i><b>Claude proposes</b>An instrument, direction, horizon, probability, a historical analogue and its sources.</div>
+    <div class="step"><i>Step 2</i><b>Code prices it</b>Entry, stop, target, round-trip cost and expected value, with the formula shown.</div>
+    <div class="step"><i>Step 3</i><b>Code checks it</b>Every hard limit below. A trade that fails any one is blocked.</div>
+    <div class="step"><i>Step 4</i><b>You decide</b>Approve or reject. Nothing opens without a person, and every action is logged.</div>
   </div>
   <div class="shot crop"><img src="img/app-desk.jpg" alt="" style="height:86mm" /></div>
   <p class="cap">The AI trade desk page: the desk's current view, then a proposal awaiting your decision.</p>

@@ -11,18 +11,18 @@ const LIQUID = fs.readFileSync(path.join(ROOT, "public/liquid.js"), "utf8");
 const OUT = `${DIR}/gfx-${FMT}`; fs.mkdirSync(OUT, { recursive: true });
 const { caps } = JSON.parse(fs.readFileSync(`${DIR}/marks.json`, "utf8"));
 const W = FMT === "li" ? 1080 : 1920, H = FMT === "li" ? 1350 : 1080;
-const FONT = `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=block" rel="stylesheet">`;
+const FONT = `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">`;
 const base = `*{margin:0;box-sizing:border-box} body{width:${W}px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;position:relative}
   canvas.liquid{position:absolute;inset:0;width:100%;height:100%;display:block}
   .shade{position:absolute;inset:0} .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-  .wm{font-weight:700;letter-spacing:-.055em} .k{font:600 ${FMT === "li" ? 20 : 22}px "JetBrains Mono",monospace;letter-spacing:.32em;text-transform:uppercase;color:#86efac}`;
+  .wm{font-weight:700;letter-spacing:-.055em} .k{font:700 ${FMT === "li" ? 30 : 34}px Inter,sans-serif;letter-spacing:-.04em;color:#86efac}`;
 const liquidBg = (seed, t, shade) => `<canvas class="liquid" data-seed="${seed}" data-start="${t}"></canvas><div class="shade" style="background:${shade}"></div>`;
 
 const pages = [];
 const closeBody = (s) => `${liquidBg(23.9, 70, "radial-gradient(ellipse 70% 60% at 50% 50%, rgba(2,22,14,.78), rgba(2,22,14,.35))")}
   <div class="in">
     <div class="wm" style="font-size:${96 * s}px">gowerstreet</div>
-    <div class="k" style="margin-top:${26 * s}px">Terminal · live now</div>
+    <div class="k" style="margin-top:${10 * s}px">terminal · live now</div>
     <div style="font:600 ${40 * s}px Inter;margin-top:${80 * s}px">gower-street-terminal-sg.onrender.com</div>
     <div style="font:500 ${28 * s}px Inter;color:rgba(236,253,245,.8);margin-top:${16 * s}px">github.com/itsaminzare/gower-street-terminal</div>
     <div style="font:500 ${24 * s}px Inter;color:rgba(236,253,245,.7);margin-top:${80 * s}px">Built by Mohammadamin Zare · University College London</div>
@@ -40,7 +40,7 @@ if (FMT === "wide") {
   // 4:5 frame: wordmark band on top, footage window, caption band, URL
   pages.push(["bg.png", H, `${liquidBg(5.3, 40, "linear-gradient(rgba(2,22,14,.55), rgba(2,22,14,.82))")}
     <div style="position:absolute;top:0;left:0;right:0;height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
-      <div class="wm" style="font-size:54px">gowerstreet</div><div class="k" style="font-size:15px">Terminal</div></div>
+      <div class="wm" style="font-size:54px">gowerstreet</div><div class="k" style="font-size:24px">terminal</div></div>
     <div style="position:absolute;left:0;top:194px;width:${W}px;height:814px;background:#000;border-top:2px solid rgba(134,239,172,.45);border-bottom:2px solid rgba(134,239,172,.45)"></div>
     <div style="position:absolute;bottom:26px;width:${W}px;text-align:center;font:500 20px Inter;color:rgba(236,253,245,.6)">gower-street-terminal-sg.onrender.com</div>`, true]);
   caps.filter((c) => c.text).forEach((c, i) => pages.push([`cap${i}.png`, 300, `<div style="height:300px;display:flex;flex-direction:column;align-items:center;padding-top:22px;text-align:center">
