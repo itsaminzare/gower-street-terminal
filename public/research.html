@@ -10,13 +10,13 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" />
   <link rel="stylesheet" href="/site.css" />
 </head>
-<body>
+<body class="dark-hero">
   <header class="nav" id="nav">
     <div class="wrap">
-      <a class="brand" href="/" aria-label="Gower Street home"><span class="lg-box"><span class="lg-word">Gower Street</span></span></a>
+      <a class="brand" href="/" aria-label="Gower Street home"><span class="wordmark" aria-label="Gower Street">gowerstreet</span></a>
       <nav class="nav-links" aria-label="Main">
         <a href="/#product">Product</a>
         <a href="/#how">How it works</a>
@@ -31,8 +31,8 @@
   </header>
 
   <main>
-    <section class="page-hero">
-      <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <section class="page-hero dark">
+      <canvas class="liquid" aria-hidden="true" data-seed="7.1"></canvas>
       <div class="wrap">
         <span class="eyebrow"><span class="dot"></span>Research</span>
         <h1>Evidence, not hype.</h1>
@@ -80,8 +80,8 @@
     </section>
 
     <section class="wrap" style="padding:40px 0 40px">
-      <div class="cta reveal">
-        <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="cta dark reveal">
+        <canvas class="liquid" aria-hidden="true" data-seed="31.2" data-start="60"></canvas>
         <div class="kicker">Interactive</div>
         <h2>Explore the full study in the terminal.</h2>
         <p class="sub" style="margin:0 auto 32px">Every incident, every number, and a day-by-day replay of the 2023–24 Red Sea crisis.</p>
@@ -93,7 +93,7 @@
   <footer class="site">
     <div class="wrap">
       <div class="cols">
-        <div><span class="lg-box"><span class="lg-word">Gower Street</span></span><p class="tag">Risk intelligence for the world's oil chokepoints. Built at University College London.</p></div>
+        <div><span class="wordmark" aria-label="Gower Street">gowerstreet</span><p class="tag">Risk intelligence for the world's oil chokepoints. Built at University College London.</p></div>
         <div><h4>Product</h4><a href="/app">Terminal</a><a href="/app#/desk">AI trade desk</a><a href="/manual.pdf" target="_blank" rel="noopener">User manual</a></div>
         <div><h4>Company</h4><a href="/research">Research</a><a href="/about">About</a></div>
         <div><h4>Code</h4><a href="https://github.com/itsaminzare/gower-street-terminal" target="_blank" rel="noopener">GitHub</a></div>
@@ -102,5 +102,6 @@
     </div>
   </footer>
   <script src="/site.js"></script>
+  <script src="/liquid.js"></script>
 </body>
 </html>

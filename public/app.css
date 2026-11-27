@@ -11,8 +11,9 @@ body { padding-left: var(--sb-w); }
   padding: 18px 14px 14px; background: rgba(255, 255, 255, .6); border-right: 1px solid var(--line);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .sb-brand { display: inline-flex; text-decoration: none !important; }
-.sb-brand .lg-box { height: 38px; }
-.sb-product { font: 600 10.5px var(--font); letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin: 10px 4px 18px; }
+.sb-brand { padding: 4px 6px 0; }
+.sb-brand .wordmark { font: 700 22px/1 var(--ui); letter-spacing: -.055em; color: var(--text); white-space: nowrap; }
+.sb-product { font: 600 10.5px var(--font); letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); margin: 8px 6px 20px; }
 .sb-nav { display: flex; flex-direction: column; gap: 2px; }
 .sb-nav a, .sb-foot a { display: flex; align-items: center; gap: 11px; height: 40px; padding: 0 12px; border-radius: 11px; color: var(--text-2);
   font: 500 13.5px var(--ui); text-decoration: none; transition: background .15s, color .15s; }

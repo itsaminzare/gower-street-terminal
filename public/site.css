@@ -18,10 +18,9 @@ img { max-width: 100%; display: block; }
 .mono { font-family: var(--mono); }
 ::selection { background: #bff0d6; }
 
-/* ---- logo (the original plate) ---- */
-.lg-box { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; background: #0f4a37; border-radius: 10px;
-  box-shadow: inset 0 0 0 1px #1e6650, inset 0 0 0 3px #0f4a37, inset 0 0 0 4px rgba(243, 239, 228, .18), 0 8px 24px rgba(15, 74, 55, .25); }
-.lg-word { font: 600 16px/1 "Cormorant Garamond", Garamond, Georgia, serif; letter-spacing: 2.8px; text-transform: uppercase; color: #f3efe4; padding-top: 1px; }
+/* ---- logo: the name, set as a modern wordmark ---- */
+.wordmark { font: 700 23px/1 var(--ui); letter-spacing: -.055em; color: var(--ink); white-space: nowrap; }
+footer.site .wordmark { font-size: 24px; }
 
 /* ---- nav ---- */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .25s, box-shadow .25s, border-color .25s; border-bottom: 1px solid transparent; }
@@ -229,7 +228,7 @@ footer.site .legal { margin-top: 56px; padding-top: 22px; border-top: 1px solid 
   .nav-burger svg { width: 20px; height: 20px; stroke: var(--ink); stroke-width: 2; fill: none; stroke-linecap: round; }
   .nav .btn-sm { display: none; }
   .nav .wrap { gap: 12px; }
-  .lg-box { height: 34px; padding: 0 12px; } .lg-word { font-size: 14px; letter-spacing: 2.2px; }
+  .wordmark { font-size: 20px; }
   .hero { padding: 120px 0 20px; }
   section.block { padding: 80px 0; }
   .features, .cards3, .zones { grid-template-columns: 1fr; }
@@ -244,3 +243,59 @@ footer.site .legal { margin-top: 56px; padding-top: 22px; border-top: 1px solid 
   footer.site .cols { grid-template-columns: 1fr; }
   .page-hero { padding: 130px 0 40px; }
 }
+
+/* ============================================================================================
+   LIQUID: dark green satin background (liquid.js draws it on <canvas class="liquid">)
+   ============================================================================================ */
+canvas.liquid { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; display: block; pointer-events: none;
+  background: radial-gradient(ellipse at 25% 20%, #1f8f63 0%, rgba(31, 143, 99, 0) 55%), radial-gradient(ellipse at 80% 70%, #0f5c3f 0%, rgba(15, 92, 63, 0) 55%), #04130d; }
+.dark { color: #fff; }
+.dark .wrap, .dark > *:not(canvas) { position: relative; z-index: 1; }
+
+/* homepage hero: liquid top, the product shot overlapping its lower edge */
+.hero.dark { padding-top: 160px; }
+.hero.dark canvas.liquid { height: calc(100% - 330px); }
+.hero.dark::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% - 330px); z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 52% 50% at 50% 46%, rgba(2, 22, 14, .72), rgba(2, 22, 14, .35) 55%, rgba(2, 22, 14, 0) 85%), linear-gradient(to bottom, rgba(2, 22, 14, .4), rgba(2, 22, 14, 0) 20%); }
+.dark h1, .dark .lede { text-shadow: 0 2px 28px rgba(2, 22, 14, .45); }
+.dark h1, .dark h2 { color: #fff; }
+.dark h1 .soft { color: #86efac; }
+.dark .lede, .dark .sub { color: rgba(236, 253, 245, .82); }
+.dark .kicker { color: #86efac; }
+.dark .eyebrow { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); color: #ecfdf5; box-shadow: none; backdrop-filter: blur(10px); }
+.dark .hero-note { color: rgba(236, 253, 245, .62); }
+.dark .btn-primary { background: #fff; color: var(--deep); box-shadow: 0 10px 34px rgba(74, 222, 128, .35); }
+.dark .btn-primary:hover { box-shadow: 0 14px 44px rgba(74, 222, 128, .5), 0 0 0 6px rgba(255, 255, 255, .12); }
+.dark .btn-glass { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .28); box-shadow: none; }
+.dark .btn-glass:hover { background: rgba(255, 255, 255, .18); }
+.dark .chip { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); color: rgba(236, 253, 245, .85); box-shadow: none; }
+.dark .chip b { color: #fff; }
+.dark .chip .down { color: #fca5a5; } .dark .chip .up { color: #86efac; }
+.dark .skeleton { background: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.25), rgba(255,255,255,.12)); background-size: 200% 100%; }
+.hero.dark .shot-wrap { margin-top: 72px; }
+
+/* page heroes (research, about) */
+.page-hero.dark { padding-bottom: 100px; margin-bottom: 40px; }
+.page-hero.dark::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(3, 14, 10, .62), rgba(3, 14, 10, .15) 70%); }
+
+/* evidence band + final call to action */
+.band canvas.liquid { opacity: .6; }
+.band { background: #04130d; }
+.cta.dark { background: #04130d; border: 0; }
+.cta.dark::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(3, 14, 10, .55), rgba(3, 14, 10, .1)); }
+.cta.dark > *:not(canvas) { position: relative; z-index: 1; }
+
+/* nav sitting on a dark hero */
+.dark-hero .nav:not(.scrolled):not(.open) .nav-links a { color: rgba(236, 253, 245, .85); }
+.dark-hero .nav:not(.scrolled):not(.open) .nav-links a:hover, .dark-hero .nav:not(.scrolled):not(.open) .nav-links a.on { background: rgba(255, 255, 255, .12); color: #fff; }
+.dark-hero .nav:not(.scrolled):not(.open) .btn-primary { background: #fff; color: var(--deep); }
+.dark-hero .nav:not(.scrolled):not(.open) .nav-burger { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .25); }
+.dark-hero .nav:not(.scrolled):not(.open) .nav-burger svg { stroke: #fff; }
+@media (max-width: 720px) {
+  .hero.dark { padding-top: 120px; }
+  .hero.dark canvas.liquid, .hero.dark::after { height: calc(100% - 170px); }
+  .hero.dark .shot-wrap { margin-top: 50px; }
+}
+
+.dark-hero .nav:not(.scrolled):not(.open) .wordmark { color: #fff; }
