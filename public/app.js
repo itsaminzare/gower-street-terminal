@@ -15,7 +15,8 @@
   const state = { zones: {}, vessels: new Map(), alerts: [], news: [], social: [], prices: {}, status: {}, analyst: {},
     official: [], filters: { news: "ALL", social: "ALL", official: "ALL" }, tankersOnly: false, sound: false };
   const maps = {}, layers = {}, markers = new Map(), pulses = new Map();
-  window.GST = { state, esc, ago, hhmm }; // shared with chart.js
+  const ZNAME = { HORMUZ: "Strait of Hormuz", BAB: "Bab el-Mandeb", SUEZ: "Suez Canal", CAPE: "Cape of Good Hope" };
+  window.GST = Object.assign(window.GST || {}, { state, esc, ago, hhmm }); // shared with chart.js
 
   // ---------------------------------------------------------------- clock
   // World clocks — IANA zones handle DST automatically (Washington, London)
@@ -354,18 +355,27 @@
       const s = st[z]; if (!s) continue;
       // Short summary in the header; flags only appear when non-zero; full detail on hover
       const el = document.querySelector(`#${pid} .stats`);
-      const flag = (n, label, c) => (n ? `<span class="flag" style="--c:${c}">${n} ${label}</span>` : "");
+      const K = window.GST.KIND_INFO || {};
+      const flag = (n, label, c, kind) => (n ? `<span class="flag" style="--c:${c}" data-tip="${esc((K[kind] || [])[1] || "")}">${n} ${label}</span>` : "");
       // Honest counts: "tankers" are only ships confirmed as tankers by their own type broadcast; ships whose type
       // hasn't arrived yet are counted separately rather than silently treated as non-tankers
       el.innerHTML = `<b>${s.vessels}</b> ships · <b>${s.tankers}</b> confirmed tankers` +
         (s.typePending ? ` · <span class="pending">${s.typePending} type pending</span>` : "") +
-        flag(s.dark, "dark", "#ff4d4d") + flag(s.sanctioned, "sanctioned", RING.sanctioned) + flag(s.sts, "STS", RING.sts) + flag(s.spoofed, "GPS jump", RING.spoof) +
+        flag(s.dark, "dark", "#e5484d", "ais-dark") + flag(s.sanctioned, "sanctioned", RING.sanctioned, "sanctioned-vessel") + flag(s.sts, "ship-to-ship", RING.sts, "sts-transfer") + flag(s.spoofed, "GPS jump", "#b45309", "gps-jump") +
         (s.vessels <= 3 && state.status.ais?.mode === "live" ? ` <span class="muted">· free AIS has almost no receivers here (see Live map)</span>` : "");
       el.title = `This terminal's own AIS data for this zone (free terrestrial receivers only):\n` +
         `All ships: ${s.vessels}\nConfirmed tankers: ${s.tankers} (${s.tankersMoving} moving, avg ${s.avgTankerSpeed ?? "–"} kn)\n` +
         `Type pending: ${s.typePending ?? 0} — ships send their type only every ~6 min and only if a receiver hears it, so some of these may be tankers\n` +
         `AIS-dark: ${s.dark} · Sanctioned: ${s.sanctioned} · Ship-to-ship: ${s.sts} · GPS jumps: ${s.spoofed}\n` +
         `Gate transits, last 24 h: ${s.transits24h} (tankers ${s.tankerTransits24h})`;
+      // Friendly empty state: no ships heard here is a coverage gap, not an empty sea
+      const panel = document.getElementById(pid), maps = panel.querySelector(".maps");
+      let ov = maps.querySelector(".map-empty");
+      const liveOn = panel.querySelector(".livemap-btn")?.classList.contains("on");
+      if (s.vessels === 0 && state.status.ais?.mode === "live" && !liveOn) {
+        if (!ov) { ov = document.createElement("div"); ov.className = "map-empty"; maps.append(ov); }
+        ov.innerHTML = `<b>No ships received here right now</b><span>This map uses free AIS shore receivers, and there are few near ${ZNAME[z]}. Ships are almost certainly there; they just are not being heard.</span><button class="me-live">Open the Live map</button>`;
+      } else ov?.remove();
     }
     // Ship counts on every zone tab, so it's obvious where the ships are
     document.querySelectorAll(".zone-tabs button[data-z]").forEach((b) => {
@@ -374,6 +384,7 @@
       b.textContent = n == null ? b.dataset.label : `${b.dataset.label} (${n})`;
     });
   }
+  document.addEventListener("click", (e) => { const b = e.target.closest(".me-live"); if (b) b.closest(".map-panel").querySelector(".livemap-btn")?.click(); });
   function renderFeeds() {
     const s = state.status; if (!s.ais) return;
     const pills = [];
@@ -433,7 +444,7 @@
   }
   function renderPrices() {
     const list = Object.values(state.prices);
-    if (!list.length) { $("#ticker").innerHTML = `<div class="empty">Waiting for prices…</div>`; return; }
+    if (!list.length) { $("#ticker").innerHTML = '<div class="tick sk"></div>'.repeat(9); return; }
     const order = ["BZ=F", "CL=F", "NG=F", "TTF=F", "HO=F", "RB=F", "GC=F", "FRO", "DHT", "STNG", "BDRY"];
     list.sort((a, b) => order.indexOf(a.sym) - order.indexOf(b.sym));
     $("#ticker").innerHTML = list.map((p) => {
@@ -465,26 +476,49 @@
 
   // ---------------------------------------------------------------- alerts
   const ZN = { HORMUZ: "HORMUZ", BAB: "BAB EL-MANDEB", SUEZ: "SUEZ", CAPE: "CAPE" };
-  function alertHTML(a, fresh) {
+  const SEV = { critical: "Critical", warning: "Warning", info: "Info" };
+  const af = { sev: "ALL", zone: "ALL" };
+  const locBtn = (a) => (a.lat != null ? `<button class="locate" data-lat="${a.lat}" data-lon="${a.lon}" data-zone="${a.zone}">Show on map</button>` : "");
+  function alertHTML(a, fresh, more = []) {
+    const [kname, kdesc] = (window.GST.KIND_INFO || {})[a.kind] || [];
     return `<div class="alert ${a.severity}${fresh ? " fresh" : ""}" data-id="${a.id}">
-      ${a.lat != null ? `<button class="locate" data-lat="${a.lat}" data-lon="${a.lon}" data-zone="${a.zone}">LOCATE</button>` : ""}
-      <div class="meta"><span class="sev">${a.severity.toUpperCase()}</span> <span>${hhmm(a.time)}</span> <span class="reg">${ZN[a.zone] || "MARKETS"}</span> <span>${esc(a.source || "")}</span></div>
+      ${locBtn(a)}
+      <div class="meta"><span class="sev">${SEV[a.severity] || esc(a.severity)}</span>${kname ? `<span class="kind" tabindex="0" data-tip="${esc(kdesc)}">${kname}</span>` : ""}<span class="reg">${ZNAME[a.zone] || "Markets"}</span><span class="when" data-tip="${hhmm(a.time)} UTC · ${esc(a.source || "")}">${ago(a.time)} ago</span></div>
       <div class="title">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>` : esc(a.title)}</div>
-      ${a.detail ? `<div class="detail">${esc(a.detail)}</div>` : ""}</div>`;
+      ${a.detail ? `<div class="detail">${esc(a.detail)}</div>` : ""}
+      ${more.length ? `<details class="similar"><summary>+${more.length} similar in the hour before</summary>${more.map((m) => `<div class="sim">${locBtn(m)}<span class="muted">${ago(m.time)} ago</span> ${esc(m.title)}</div>`).join("")}</details>` : ""}</div>`;
   }
-  function renderAlerts() {
-    $("#alerts").innerHTML = state.alerts.length ? state.alerts.map((a) => alertHTML(a)).join("") :
-      `<div class="empty">No incidents detected. Watching AIS behaviour (sudden stops, AIS-dark, distress status, course reversals), breaking news and price moves.</div>`;
-    $("#alert-count").textContent = `${state.alerts.filter((a) => Date.now() - Date.parse(a.time) < 86400000).length} / 24h`;
+  // Repeats of the same kind of alert in the same waterway within an hour collapse into one card
+  function grouped(list) {
+    const out = [], open = new Map();
+    for (const a of list) {
+      const k = `${a.kind}|${a.zone}`, g = open.get(k);
+      if (g && !/news-incident|official-statement/.test(a.kind) && Date.parse(g.lead.time) - Date.parse(a.time) < 3600_000) { g.more.push(a); continue; }
+      const ng = { lead: a, more: [] }; out.push(ng); open.set(k, ng);
+    }
+    return out;
   }
+  function renderAlerts(freshId) {
+    const list = state.alerts.filter((a) => (af.sev === "ALL" || a.severity === af.sev) &&
+      (af.zone === "ALL" || (af.zone === "MARKETS" ? !ZNAME[a.zone] : a.zone === af.zone)));
+    const el = $("#alerts"), openIds = new Set([...el.querySelectorAll(".similar[open]")].map((d) => d.closest(".alert").dataset.id));
+    el.innerHTML = list.length ? grouped(list).slice(0, 120).map((g) => alertHTML(g.lead, g.lead.id === freshId, g.more)).join("")
+      : state.alerts.length ? `<div class="empty">No alerts match these filters.</div>`
+      : `<div class="empty"><b>All quiet.</b><br>The terminal is watching every ship for sudden stops, going dark, GPS jumps and emergencies, and watching the news and prices. Alerts appear here the moment something changes.</div>`;
+    el.querySelectorAll(".alert").forEach((x) => { if (openIds.has(x.dataset.id)) x.querySelector(".similar")?.setAttribute("open", ""); });
+    const n24 = state.alerts.filter((a) => Date.now() - Date.parse(a.time) < 86400000).length;
+    $("#alert-count").textContent = `${n24} in 24 h`;
+  }
+  $("#alert-sev")?.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("#alert-sev").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    af.sev = b.dataset.s; renderAlerts();
+  });
+  $("#alert-zone")?.addEventListener("change", (e) => { af.zone = e.target.value; renderAlerts(); });
+  setInterval(() => renderAlerts(), 60_000); // keep "x min ago" current
   function newAlert(a) {
     state.alerts.unshift(a);
-    const el = document.createElement("div");
-    el.innerHTML = alertHTML(a, true);
-    const list = $("#alerts");
-    if (list.querySelector(".empty")) list.innerHTML = "";
-    list.prepend(el.firstElementChild);
-    $("#alert-count").textContent = `${state.alerts.filter((x) => Date.now() - Date.parse(x.time) < 86400000).length} / 24h`;
+    renderAlerts(a.id);
     pulseAt(a);
     if (a.severity === "critical") {
       $("#flash").classList.add("on"); setTimeout(() => $("#flash").classList.remove("on"), 900);
@@ -559,18 +593,23 @@
     let html = "";
     if (a.running) html += `<div class="muted" style="margin-bottom:6px">Updating…</div>`;
     if (!b) {
-      html += a.enabled ? `<div class="empty">First brief will appear shortly after startup.</div>` :
+      html += a.enabled ? `<div class="empty"><span class="spin"></span><b>Claude is reading the live picture.</b><br>The first brief usually appears within a couple of minutes of the terminal starting.</div>` :
         `<div class="empty">AI analyst is off.<br><br>${esc(a.error || "")}<br><br>Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart.</div>`;
       if (a.error && a.enabled) html += `<div style="color:#d92d20">${esc(a.error)}</div>`;
       el.innerHTML = html; return;
     }
-    const zn = ZN;
-    html += `<h3><span class="risk ${b.overall_risk}">${b.overall_risk}</span>${esc(b.headline)}</h3>
-      ${b.chokepoints.map((c) => `<div class="sec"><span class="risk ${c.risk}">${c.risk}</span>${zn[c.zone]}</div><div>${esc(c.status)}</div>`).join("")}
-      <div class="sec">KEY DEVELOPMENTS</div><ul>${b.key_developments.map((d) => `<li>${esc(d.text)} <span class="conf ${d.confidence}">[${d.confidence.toUpperCase()} · ${d.sources.map(esc).join(", ")}]</span></li>`).join("")}</ul>
-      <div class="sec">MARKET VIEW</div><div>${esc(b.market_view)}</div>
-      <div class="sec">WATCH NEXT</div><ul>${b.watch_next.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
-      <div class="foot">${esc(b.model)} · ${hhmm(b.generated)} (${ago(b.generated)} ago) · trigger: ${esc(b.reason)}. AI-generated from the feeds on this screen; verify before trading.</div>
+    const cap = (x) => { const t = String(x || "").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+    const first = (t) => { const m = String(t || "").match(/^[\s\S]*?[.!?](?=\s|$)/); return m ? m[0] : String(t || ""); };
+    const dev = (d) => `<li>${esc(d.text)} <span class="conf ${d.confidence}" tabindex="0" data-tip="Sources: ${esc((d.sources || []).join(", "))}">${cap(d.confidence)}</span></li>`;
+    const devs = b.key_developments || [];
+    html += `<div class="br-head"><span class="risk ${b.overall_risk}">${cap(b.overall_risk)}</span><h3>${esc(b.headline)}</h3></div>
+      <div class="br-cards">${(b.chokepoints || []).map((c) => { const full = String(c.status || ""), lead = first(full), rest = full.slice(lead.length).trim();
+        return `<details class="br-card"><summary><span class="br-top"><b>${ZNAME[c.zone] || esc(c.zone)}</b><span class="risk ${c.risk}">${cap(c.risk)}</span></span><span class="br-lead">${esc(lead)}</span>${rest ? `<span class="br-more">Read more</span>` : ""}</summary>${rest ? `<div class="br-rest">${esc(rest)}</div>` : ""}</details>`; }).join("")}</div>
+      <div class="sec">Key developments</div><ul class="br-list">${devs.slice(0, 3).map(dev).join("")}</ul>
+      ${devs.length > 3 ? `<details class="br-all"><summary>Show all ${devs.length}</summary><ul class="br-list">${devs.slice(3).map(dev).join("")}</ul></details>` : ""}
+      <div class="sec">What the market is pricing</div><div class="br-text">${esc(b.market_view)}</div>
+      <div class="sec">Watch next</div><ul class="br-list">${(b.watch_next || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+      <div class="foot">Written by Claude (${esc(b.model)}) ${ago(b.generated)} ago, at ${hhmm(b.generated)} UTC, after: ${esc(b.reason)}. It is AI-generated from the feeds in this terminal, so check the sources before acting.</div>
       ${a.error ? `<div style="color:#d92d20">Last run failed: ${esc(a.error)}</div>` : ""}`;
     el.innerHTML = html;
   }

@@ -8,6 +8,30 @@
     markets: "Markets", news: "News & statements", research: "Research",
   };
   const MAP_VIEWS = ["ships", "alerts"];
+  // A short "what's on this page" note for each page; dismissed per page, and brought back with the ? button
+  const TIPS = {
+    overview: "Start here. The line at the top says what matters right now. Each card rates one chokepoint (hover for the reasons, click to see its ships), and Claude's brief explains what is going on.",
+    ships: "Live ship positions. Orange arrows are tankers. Use the tabs above each map to switch waterway, Live map for wider coverage, and Replay to play back the last 24 hours.",
+    alerts: "Everything the terminal has detected, newest first. Filter by severity or waterway; repeats are grouped. Hover an alert type to see what it means, and use Show on map to find the ship.",
+    desk: "Claude proposes paper trades. Code prices each one and checks every risk limit, and nothing happens until you press Approve. Hover any number to see what it means.",
+    markets: "Delayed prices for oil, gas, gold and tanker shares. Click a price for its full chart, or open one of the tools below.",
+    news: "Credited news, official statements from every side, and social posts (always unverified). Click a headline to read the original.",
+    research: "How the ideas behind the desk did on 20 past crises, tested honestly, and a day-by-day replay of the 2023–24 Red Sea crisis.",
+  };
+  const tipEl = document.createElement("div");
+  tipEl.id = "page-tip"; tipEl.setAttribute("role", "note");
+  tipEl.innerHTML = '<span class="pt-i" aria-hidden="true">i</span><span class="pt-text"></span><button class="pt-x">Got it</button>';
+  $("#topbar").after(tipEl);
+  const tipKey = (v) => "gst-tip-" + v;
+  function showTip(view, force) {
+    let seen = false; try { seen = localStorage.getItem(tipKey(view)) === "1"; } catch { /* private mode */ }
+    tipEl.querySelector(".pt-text").textContent = TIPS[view] || "";
+    tipEl.hidden = !TIPS[view] || (seen && !force);
+  }
+  tipEl.querySelector(".pt-x").addEventListener("click", () => {
+    tipEl.hidden = true; try { localStorage.setItem(tipKey(document.body.dataset.view), "1"); } catch { /* private mode */ }
+  });
+  $("#tip-btn")?.addEventListener("click", () => showTip(document.body.dataset.view, true));
 
   // Leaflet measures its box when a map is created; after a page change the maps must measure again
   function resizeMaps() { for (const m of Object.values(G.maps || {})) { try { m.invalidateSize({ animate: false }); } catch { /* map not ready */ } } }
@@ -23,6 +47,7 @@
     if (view === "desk") $('#an-tabs [data-t="desk"]')?.click();
     if (view === "overview" && (changed || !push)) $('#an-tabs [data-t="brief"]')?.click();
     document.body.classList.remove("sb-open");
+    showTip(view);
     if (MAP_VIEWS.includes(view)) { resizeMaps(); requestAnimationFrame(resizeMaps); }
     if (changed) window.scrollTo(0, 0);
   }

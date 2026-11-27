@@ -43,14 +43,14 @@
   function zoneTile([z, name]) {
     const a = assess(z), f = a.f, st = a.st;
     const flowTxt = f && f.tankerChangePct != null
-      ? `<b class="${f.tankerChangePct <= -15 ? "down" : f.tankerChangePct >= 15 ? "up" : ""}">${sgn(f.tankerChangePct)}%</b> tanker transits vs 90-day avg`
+      ? `<b class="${f.tankerChangePct <= -15 ? "down" : f.tankerChangePct >= 15 ? "up" : ""}">${sgn(f.tankerChangePct)}%</b> tankers vs usual`
       : `<span class="muted">IMF transit data unavailable</span>`;
-    const live = `${st.vessels ?? 0} ships tracked · ${a.alerts24} alert${a.alerts24 === 1 ? "" : "s"} 24 h`;
+    const live = `${st.vessels ?? 0} ships seen · ${a.alerts24} alert${a.alerts24 === 1 ? "" : "s"} in 24 h`;
     const title = `${name}: ${a.level.toUpperCase()}\n` +
       (a.why.length ? `Why: ${a.why.join("; ")}.` : "No rule triggered: transits near normal and no serious alerts in 24 h.") +
       `\nRule: transits ≥40% below normal or a critical alert = HIGH; a smaller drop, several warnings or a sanctioned ship = ELEVATED.` +
       (f?.lastDate ? `\nTransits: IMF PortWatch, 7-day vs 90-day average, data to ${dateShort(f.lastDate)}.` : "") +
-      `\nClick to show it on the map.`;
+      `\nClick to see its ships.`;
     return `<button class="rk-tile ${a.level}" data-z="${z}" title="${G.esc(title)}">
       <span class="rk-top"><span class="rk-name">${name}</span><span class="rk-lvl">${a.level === "high" ? "HIGH RISK" : a.level === "elevated" ? "ELEVATED" : "NORMAL"}</span></span>
       <span class="rk-line">${flowTxt}</span>
@@ -72,9 +72,40 @@
     </button>`;
   }
 
+  // "Right now": the one sentence that matters, then the numbers behind it, in plain English
+  const now = document.createElement("section");
+  now.id = "now"; now.setAttribute("aria-live", "polite");
+  $("#ticker").before(now);
+  now.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && G.go) G.go(b.dataset.go); });
+  const RANK = { high: 2, elevated: 1, normal: 0 };
+  function renderNow() {
+    const s = G.state;
+    const zs = ZONES.map(([z, name]) => ({ z, name, ...assess(z) })).sort((a, b) => RANK[b.level] - RANK[a.level]);
+    const worst = zs[0], highs = zs.filter((x) => x.level === "high");
+    let lead;
+    if (worst.level === "normal") lead = "All four chokepoints look normal right now.";
+    else {
+      const f = worst.f?.tankerChangePct;
+      const why = f != null && f <= -15 ? `tanker transits are down ${Math.abs(Math.round(f))}% on their 90-day average` : worst.why[0] || "";
+      lead = `${worst.name} is at ${worst.level === "high" ? "high risk" : "an elevated risk level"}${why ? ": " + why : ""}.`;
+      if (highs.length > 1) lead += ` ${highs.length - 1} other chokepoint${highs.length > 2 ? "s are" : " is"} at high risk too.`;
+    }
+    const brent = s.prices?.["BZ=F"], day = (s.alerts || []).filter((a) => Date.now() - new Date(a.time) < DAY);
+    const crit = day.filter((a) => a.severity === "critical").length;
+    const waiting = (s.desk?.ideas || []).filter((i) => i.status === "proposed").length;
+    const bits = [];
+    if (brent?.price != null) bits.push(`Brent is <b>${brent.price.toFixed(2)}</b>, <span class="${brent.pct < 0 ? "down" : "up"}">${brent.pct < 0 ? "down" : "up"} ${Math.abs(brent.pct).toFixed(1)}%</span> on the day`);
+    bits.push(`<b>${day.length}</b> alert${day.length === 1 ? "" : "s"} in the last 24 hours${crit ? ` (${crit} critical)` : ""}`);
+    bits.push(waiting ? `<b>${waiting}</b> trade proposal${waiting > 1 ? "s are" : " is"} waiting for your decision` : "no trade proposals waiting");
+    now.className = worst.level;
+    now.innerHTML = `<div class="now-l"><span class="now-k"><i></i>Right now</span><div class="now-lead">${G.esc(lead)}</div><div class="now-sub">${bits.join(" · ")}.</div></div>
+      <div class="now-act">${waiting ? `<button class="now-btn primary" data-go="desk">Review ${waiting > 1 ? "proposals" : "the proposal"} →</button>` : ""}<button class="now-btn" data-go="${worst.level === "normal" ? "ships" : "alerts"}">${worst.level === "normal" ? "See the ships" : "See what happened"}</button></div>`;
+  }
+
   function render() {
     if (!G.state.status) return;
     bar.innerHTML = ZONES.map(zoneTile).join("") + deskTile();
+    renderNow();
   }
 
   bar.addEventListener("click", (e) => {

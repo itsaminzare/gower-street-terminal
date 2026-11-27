@@ -45,6 +45,7 @@
       <span class="lg-term">Gower Street Terminal</span>
     </a>
     <h1 id="view-title">Overview</h1>
+    <button id="tip-btn" aria-label="What is on this page?" title="What is on this page?">?</button>
     <span id="demo-banner" hidden>SIMULATED SHIPS</span>
     <nav id="tools" aria-label="Tools">
       <button data-open="flows" title="Daily transits through each chokepoint (IMF PortWatch + this terminal's own counts)">Flows</button>
@@ -99,6 +100,10 @@
 
     <section class="panel" id="p-alerts">
       <div class="ph"><span class="t">Incident alerts <span class="live">● live</span></span><span class="cnt" id="alert-count"></span></div>
+      <div class="feed-sub alert-sub">
+        <span class="filters" id="alert-sev"><button data-s="ALL" class="on">All</button><button data-s="critical">Critical</button><button data-s="warning">Warnings</button><button data-s="info">Info</button></span>
+        <select id="alert-zone" aria-label="Waterway"><option value="ALL">All waterways</option><option value="HORMUZ">Strait of Hormuz</option><option value="BAB">Bab el-Mandeb</option><option value="SUEZ">Suez Canal</option><option value="CAPE">Cape of Good Hope</option><option value="MARKETS">Markets</option></select>
+      </div>
       <div class="list" id="alerts"></div>
     </section>
 
@@ -220,6 +225,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="/help.js"></script>
   <script src="/app.js"></script>
   <script src="/chart.js"></script>
   <script src="/tools.js"></script>
