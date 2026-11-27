@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#f3f6f0" />
   <title>Gower Street Terminal</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
@@ -78,7 +79,7 @@
         <span class="zone-tabs"><button data-z="HORMUZ" class="on">Strait of Hormuz</button><button data-z="SUEZ">Suez</button></span>
         <span class="stats"></span>
         <span class="ph-actions">
-          <button class="livemap-btn" title="Switch between VesselFinder's live map (wider coverage, their data) and this terminal's own map">Live map</button>
+          <button class="livemap-btn" title="Switch to VesselFinder's map: many more ships thanks to their wider coverage, but their data, not used by this terminal's alerts">More ships</button>
           <button class="replay-btn" title="Play back the last 24 hours on this terminal's map">Replay</button>
         </span>
       </div>
@@ -90,7 +91,7 @@
         <span class="zone-tabs"><button data-z="BAB" class="on">Bab el-Mandeb</button><button data-z="CAPE">Cape of Good Hope</button></span>
         <span class="stats"></span>
         <span class="ph-actions">
-          <button class="livemap-btn" title="Switch between VesselFinder's live map (wider coverage, their data) and this terminal's own map">Live map</button>
+          <button class="livemap-btn" title="Switch to VesselFinder's map: many more ships thanks to their wider coverage, but their data, not used by this terminal's alerts">More ships</button>
           <button class="replay-btn" title="Play back the last 24 hours on this terminal's map">Replay</button>
         </span>
       </div>
@@ -224,6 +225,8 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <script src="/help.js"></script>
   <script src="/app.js"></script>

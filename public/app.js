@@ -43,20 +43,45 @@
   setInterval(tickClocks, 1000);
 
   // ---------------------------------------------------------------- maps
+  // Basemap: OpenFreeMap's vector "positron" style (no key), recoloured to the Gower Street palette and drawn by
+  // MapLibre inside Leaflet. If WebGL or the style is unavailable, Esri's light grey canvas tiles are used instead.
+  const BASE_ATTR = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  const BASE_STYLE = (L.maplibreGL ? fetch("https://tiles.openfreemap.org/styles/positron").then((r) => r.json()) : Promise.reject(new Error("no MapLibre")))
+    .then((st) => {
+      const SEA = "#cde9e2", LAND = "#f7f8f3", GREEN = "#e9efe6", LINE = "#d5ddd6", LABEL = "#5b6b62";
+      for (const l of st.layers) {
+        const p = (l.paint ||= {}), id = l.id;
+        if (id === "background") p["background-color"] = LAND;
+        else if (id === "water") p["fill-color"] = SEA;
+        else if (id === "waterway") p["line-color"] = "#b9ddd4";
+        else if (/^(park|landcover|landuse)/.test(id)) p["fill-color"] = GREEN;
+        else if (/^boundary/.test(id)) { p["line-color"] = "#bfcac2"; }
+        else if (/^(highway|road|tunnel|bridge|railway|aeroway|building)/.test(id) && l.type !== "symbol") { (l.layout ||= {}).visibility = "none"; }
+        else if (l.type === "symbol") {
+          if (/^(highway|road_shield|airport|waterway_line_label|label_other|label_village)/.test(id)) { (l.layout ||= {}).visibility = "none"; continue; }
+          p["text-color"] = /^water/.test(id) ? "#3d8577" : LABEL;
+          p["text-halo-color"] = /^water/.test(id) ? "rgba(205,233,226,.9)" : "rgba(247,248,243,.95)";
+          p["text-halo-width"] = 1.4;
+        }
+      }
+      return st;
+    });
+  function addBase(m) {
+    BASE_STYLE.then((style) => L.maplibreGL({ style, attribution: BASE_ATTR, interactive: false }).addTo(m))
+      .catch(() => {
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Tiles © Esri" }).addTo(m);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(m);
+      });
+  }
   function initMaps(zones) {
     for (const z of Object.values(zones)) {
       if (maps[z.id]) continue;
       const m = L.map(`map-${z.id}`, { zoomControl: true, attributionControl: true, worldCopyJump: false, zoomSnap: 0.25, zoomDelta: 0.5 }).setView(z.center, z.zoom);
-      // Nautical basemap: Esri Ocean (bathymetry, coastlines) rendered dark by a CSS filter (see .base-ocean),
-      // with Esri's light reference labels on top and OpenSeaMap seamarks
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 13, maxNativeZoom: 13, className: "base-ocean", attribution: "Tiles © Esri, GEBCO, NOAA, Garmin, HERE · © OpenStreetMap" }).addTo(m);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, className: "base-labels" }).addTo(m);
-      L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", { maxZoom: 14, opacity: 0.5, attribution: "OpenSeaMap" }).addTo(m);
-      L.rectangle(z.box, { color: "#8a96a3", weight: 1, opacity: 0.6, dashArray: "4 4", fill: false, interactive: false }).addTo(m);
+      addBase(m);
+      m.attributionControl.setPrefix(false);
       // The waterway itself: crisp outline, faint fill, small label
       if (z.focus) {
-        L.polygon(z.focus.poly, { color: "#0e9f6e", weight: 2, opacity: 0.9, fillColor: "#10b981", fillOpacity: 0.08, interactive: false }).addTo(m);
+        L.polygon(z.focus.poly, { color: "#10b981", weight: 1.5, opacity: 0.85, fillColor: "#10b981", fillOpacity: 0.07, interactive: false }).addTo(m);
         // The waterway's name sits in a caption in the corner, not on the water where the ships are
         const cap = L.control({ position: "topright" });
         cap.onAdd = () => Object.assign(L.DomUtil.create("div", "map-caption"), { innerHTML: `<i></i>${esc(z.focus.label)}` });
@@ -64,12 +89,18 @@
         // Open on the waterway, not on the whole watched box, so ships are big enough to read.
         // A map laid out while its panel had no size ends up at zoom 0 (the whole world in a few pixels),
         // so the fit is re-applied whenever the map gets a real size and is still zoomed far out.
-        m._fit = () => { const s = m.getSize(); if (s.x > 50 && s.y > 50) { m.fitBounds(L.latLngBounds(z.focus.poly).pad(0.35), { animate: false }); m._fitted = true; } };
+        m._fit = () => {
+          const s = m.getSize(); if (s.x <= 50 || s.y <= 50) return;
+          const b = L.latLngBounds(z.focus.poly), ships = [...state.vessels.values()].filter((v) => v.zone === z.id && v.lat != null);
+          for (const v of ships) b.extend([v.lat, v.lon]);
+          m.fitBounds(b.pad(ships.length ? 0.12 : 0.35), { animate: false, maxZoom: 10 }); m._fitted = true;
+        };
+        // Once someone pans or zooms a map, it stays where they put it
+        for (const ev of ["pointerdown", "wheel", "touchstart"]) m.getContainer().addEventListener(ev, () => { m._userMoved = true; }, { passive: true });
         m._fit();
         m.on("resize", () => { if (!m._fitted || m.getZoom() < 4) m._fit(); });
       }
-      L.polyline(z.gate, { color: "#0e9f6e", weight: 1.5, opacity: 0.8, dashArray: "2 4" }).bindTooltip("Transit gate").addTo(m);
-      for (const a of z.anchorages) L.circle([a.lat, a.lon], { radius: a.km * 1000, color: "#5f7d99", weight: 1, opacity: 0.6, fillOpacity: 0.03, dashArray: "2 3" }).bindTooltip(a.name).addTo(m);
+      L.polyline(z.gate, { color: "#0e9f6e", weight: 2, opacity: 0.9, dashArray: "1 6", lineCap: "round" }).bindTooltip("Transit gate: ships crossing this line are counted").addTo(m);
       maps[z.id] = m;
       layers[z.id] = L.layerGroup().addTo(m);
       // Ship names appear once zoomed in enough to read them
@@ -77,22 +108,23 @@
       m.on("zoomend", nameClass); nameClass();
       // Compact key, collapsed to one line until hovered
       const legend = L.control({ position: "bottomleft" });
-      const sw = (svg) => `<svg width="14" height="14" viewBox="-7 -7 14 14">${svg}</svg>`;
+      const sw = (svg) => `<svg width="16" height="16" viewBox="-8 -8 16 16">${svg}</svg>`;
+      const hull = (c, k = 1) => `<path transform="scale(${0.8 * k})" d="${HULL}" fill="${c}" stroke="#fff" stroke-width="1.6"/>`;
       legend.onAdd = () => Object.assign(L.DomUtil.create("div", "map-legend"), { innerHTML:
         `<div class="lg-h">Key</div><div class="lg-b">` +
-        `<span>${sw(`<path d="M0,-6 L4,5 L0,3 L-4,5 Z" fill="${COLORS.Tanker}" stroke="#0b0d10" stroke-width=".8"/>`)}Tanker</span>` +
-        `<span>${sw(`<path d="M0,-5 L3.4,4.5 L0,2.6 L-3.4,4.5 Z" fill="${COLORS.Cargo}" stroke="#0b0d10" stroke-width=".8"/>`)}Cargo</span>` +
-        `<span>${sw(`<path d="M0,-5 L3.4,4.5 L0,2.6 L-3.4,4.5 Z" fill="${COLORS.Passenger}" stroke="#0b0d10" stroke-width=".8"/>`)}Passenger</span>` +
-        `<span>${sw(`<path d="M0,-5 L3.4,4.5 L0,2.6 L-3.4,4.5 Z" fill="${COLORS.Fishing}" stroke="#0b0d10" stroke-width=".8"/>`)}Fishing</span>` +
-        `<span>${sw(`<path d="M0,-5 L3.4,4.5 L0,2.6 L-3.4,4.5 Z" fill="${COLORS.Tug}" stroke="#0b0d10" stroke-width=".8"/>`)}Tug / service</span>` +
-        `<span>${sw(`<path d="M0,-5 L3.4,4.5 L0,2.6 L-3.4,4.5 Z" fill="${COLORS.Other}" stroke="#0b0d10" stroke-width=".8"/>`)}Other type</span>` +
-        `<span>${sw(`<path d="M0,-5 L3.4,4.5 L0,2.6 L-3.4,4.5 Z" fill="${COLORS.Unknown}" stroke="#0b0d10" stroke-width=".8"/>`)}Type not yet received</span>` +
-        `<span>${sw(`<rect x="-3" y="-3" width="6" height="6" transform="rotate(45)" fill="#c9d1d9" stroke="#0b0d10" stroke-width=".8"/>`)}Stationary</span>` +
+        `<span>${sw(hull(COLORS.Tanker, 1.15))}Tanker</span>` +
+        `<span>${sw(hull(COLORS.Cargo))}Cargo</span>` +
+        `<span>${sw(hull(COLORS.Passenger))}Passenger</span>` +
+        `<span>${sw(hull(COLORS.Fishing))}Fishing</span>` +
+        `<span>${sw(hull(COLORS.Tug))}Tug / service</span>` +
+        `<span>${sw(hull(COLORS.Other))}Other type</span>` +
+        `<span>${sw(hull(COLORS.Unknown))}Type not yet received</span>` +
+        `<span>${sw(`<circle r="3.6" fill="#94a3b8" stroke="#fff" stroke-width="1.6"/>`)}Not moving</span>` +
         `<span>${sw(`<circle r="5.5" fill="none" stroke="${RING.sanctioned}" stroke-width="1.6"/>`)}Sanctioned</span>` +
         `<span>${sw(`<circle r="5.5" fill="none" stroke="${RING.sts}" stroke-width="1.6"/>`)}Ship-to-ship</span>` +
         `<span>${sw(`<circle r="5.5" fill="none" stroke="${RING.spoof}" stroke-width="1.4" stroke-dasharray="2 1.5"/>`)}GPS jump</span>` +
-        `<span>${sw(`<rect x="-6" y="-4" width="12" height="8" fill="#10b981" fill-opacity=".12" stroke="#0e9f6e" stroke-width="1.2"/>`)}Key waterway</span>` +
-        `<span>${sw(`<rect x="-6" y="-4" width="12" height="8" fill="none" stroke="#8a96a3" stroke-dasharray="2 2"/>`)}Watched area</span></div>` });
+        `<span>${sw(`<rect x="-6" y="-4" width="12" height="8" rx="2" fill="#10b981" fill-opacity=".12" stroke="#10b981" stroke-width="1.2"/>`)}Key waterway</span>` +
+        `<span>${sw(`<path d="M-6 0H6" stroke="#0e9f6e" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>`)}Transit gate</span></div>` });
       legend.addTo(m);
     }
   }
@@ -144,9 +176,9 @@
   }
   // Default view per zone (the free AIS feed has no receivers in the Hormuz narrows, Bab el-Mandeb or Suez).
   // Choices are remembered per zone; the version suffix resets saved choices when the defaults change.
-  const VIEW_KEY = (z) => `gst-view2-${z}`;
-  // All four zones open in the same style (the live map); our own map is one click away on each
-  const DEFAULT_VIEW = { HORMUZ: "live", BAB: "live", SUEZ: "live", CAPE: "live" };
+  const VIEW_KEY = (z) => `gst-view3-${z}`;
+  // Every zone opens on the terminal's own map; VesselFinder's wider coverage ("More ships") is one click away
+  const DEFAULT_VIEW = { HORMUZ: "ours", BAB: "ours", SUEZ: "ours", CAPE: "ours" };
   function viewPref(z) { try { return localStorage.getItem(VIEW_KEY(z)) || DEFAULT_VIEW[z] || "ours"; } catch { return DEFAULT_VIEW[z] || "ours"; } }
   function setViewPref(z, v) { try { localStorage.setItem(VIEW_KEY(z), v); } catch { /* private mode */ } }
   let viewsApplied = false;
@@ -159,7 +191,7 @@
     let frame = box.querySelector("iframe.livemap");
     const btn = panel.querySelector(".livemap-btn");
     btn.classList.toggle("on", on);
-    btn.textContent = on ? "Own map" : "Live map";
+    btn.textContent = on ? "Our map" : "More ships";
     if (!on) {
       box.querySelectorAll(".livemap, .livemap-note, .livemap-overlay, .livemap-label, .livemap-catch, .livemap-recenter").forEach((e) => e.remove());
       const m = maps[panelZone[panel.id]];
@@ -171,7 +203,7 @@
       frame.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
       box.append(frame);
       box.insertAdjacentHTML("beforeend",
-        `<div class="livemap-note">Live map © <a href="https://www.vesselfinder.com" target="_blank" rel="noopener">VesselFinder</a> · their data, not covered by this terminal's alerts or flags</div>` +
+        `<div class="livemap-note">Ships © <a href="https://www.vesselfinder.com" target="_blank" rel="noopener">VesselFinder</a> · their data, not covered by this terminal's alerts or flags</div>` +
         `<svg class="livemap-overlay"></svg><div class="livemap-catch" title="Click or scroll to explore the live map"></div>` +
         `<div class="livemap-label"></div>` +
         `<button class="livemap-recenter" hidden title="Return to the chokepoint view and show its outline">Re-centre</button>`);
@@ -212,14 +244,13 @@
     const toPx = ([lat, lon]) => { const [x, y] = mercPx(lat, lon, zoom); return [W / 2 + (x - cx), H / 2 + (y - cy)]; };
     const pts = (arr) => arr.map((p) => toPx(p).map((n) => n.toFixed(1)).join(",")).join(" ");
     const [[a, b], [c, d]] = zone.box;
-    let html = `<polygon points="${pts([[a, b], [a, d], [c, d], [c, b]])}" fill="none" stroke="#7b887f" stroke-width="2" stroke-dasharray="7 5"/>`;
-    if (zone.focus) html += `<polygon points="${pts(zone.focus.poly)}" fill="#10b981" fill-opacity=".08" stroke="#0e9f6e" stroke-width="3"/>`;
+    let html = zone.focus ? `<polygon points="${pts(zone.focus.poly)}" fill="#10b981" fill-opacity=".08" stroke="#10b981" stroke-width="2.5"/>` : "";
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = html;
     // The name sits in a chip at the top of the map instead of on the water, where it could hit map text
     const label = box.querySelector(".livemap-label");
     if (label) label.innerHTML = zone.focus
-      ? `<i class="sw"></i>${esc(zone.focus.label)} <i class="sw dash"></i>watched area` : "";
+      ? `<i class="sw"></i>${esc(zone.focus.label)}` : "";
   }
   // VesselFinder keeps its map's left edge (not its centre) when the frame is resized, so after a real size
   // change the live map is reloaded (debounced) to stay centred under the outline.
@@ -247,24 +278,24 @@
 
   function panelFor(zone) { return [...document.querySelectorAll(".map-panel")].find((p) => p.dataset.zones.split(",").includes(zone)); }
 
-  const COLORS = { Tanker: "#f29d38", Cargo: "#5aa9e6", Passenger: "#b48ef0", Military: "#ff5c5c", "Law enf.": "#ff5c5c",
-    Fishing: "#4fbf9f", Tug: "#c7a86b", SAR: "#ff8f5c", Other: "#7f8c99", Unknown: "#5d6873" };
+  const COLORS = { Tanker: "#f59e0b", Cargo: "#3b82f6", Passenger: "#a855f7", Military: "#ef4444", "Law enf.": "#ef4444",
+    Fishing: "#14b8a6", Tug: "#b7791f", SAR: "#fb923c", Other: "#94a3b8", Unknown: "#a3aeb8" };
+  // A rounded hull pointing up (rotated to the ship's heading)
+  const HULL = "M0,-8 C2.6,-5 4.6,1 4.6,6 L0,3.6 L-4.6,6 C-4.6,1 -2.6,-5 0,-8Z";
   // Rings around the hull mark special status: magenta = OFAC-sanctioned, cyan = ship-to-ship transfer, yellow dashed = GPS jump
-  const RING = { sanctioned: "#ff3df2", sts: "#2ee6e6", spoof: "#ffd400" };
+  const RING = { sanctioned: "#d946ef", sts: "#06b6d4", spoof: "#f59e0b" };
   // Marker style by ship class; tankers are drawn larger and above other ships.
   function vesselIcon(v) {
     const tanker = v.cls === "Tanker";
-    const color = v.incident ? "#ff4d4d" : COLORS[v.cls] || COLORS.Unknown;
+    const color = v.incident ? "#ef4444" : COLORS[v.cls] || COLORS.Unknown;
     const rot = Math.round((v.hdg ?? v.cog ?? 0) / 5) * 5; // matches iconKey, so redraws only happen on visible changes
     const moving = (v.sog ?? 0) > 0.8;
     // Every ship is a readable hull arrow (stationary: a diamond); tankers are larger. Dark outline keeps them
     // visible on both sea and land; AIS-dark ships are drawn hollow and dashed.
-    const k = tanker ? 1.35 : 1;
-    const shape = moving
-      ? `<path d="M0,${-9 * k} L${6 * k},${7 * k} L0,${4 * k} L${-6 * k},${7 * k} Z"/>`
-      : `<rect x="${-4 * k}" y="${-4 * k}" width="${8 * k}" height="${8 * k}" transform="rotate(45)"/>`;
-    const style = v.dark ? `fill-opacity=".15" stroke="${color}" stroke-width="1.6" stroke-dasharray="2.5 2"` : `fill-opacity="1" stroke="#0b0d10" stroke-width="1.1"`;
-    const halo = tanker && !v.dark ? `<circle r="${12 * k}" fill="${color}" fill-opacity=".14"/>` : "";
+    const k = tanker ? 1.3 : 1;
+    const shape = moving ? `<path transform="scale(${k})" d="${HULL}"/>` : `<circle r="${3.8 * k}"/>`;
+    const style = v.dark ? `fill="#fff" fill-opacity=".85" stroke="${color}" stroke-width="1.6" stroke-dasharray="2.5 2"` : `fill="${color}" stroke="#fff" stroke-width="1.6"`;
+    const halo = tanker && !v.dark ? `<circle r="${11 * k}" fill="${color}" fill-opacity=".16"/>` : "";
     const rings = [
       v.sanctioned && `<circle r="15" fill="none" stroke="${RING.sanctioned}" stroke-width="2"/>`,
       v.sts && `<circle r="18" fill="none" stroke="${RING.sts}" stroke-width="1.8"/>`,
@@ -274,7 +305,7 @@
     const size = tanker || rings ? 40 : 24;
     return L.divIcon({
       className: `vessel${tanker ? " tanker" : ""}${v.incident ? " incident" : ""}`, iconSize: [size, size], iconAnchor: [size / 2, size / 2],
-      html: `<svg width="${size}" height="${size}" viewBox="${-size / 2} ${-size / 2} ${size} ${size}">${glow}${rings}<g transform="rotate(${rot})" fill="${color}" ${style}>${shape}</g></svg>`,
+      html: `<svg width="${size}" height="${size}" viewBox="${-size / 2} ${-size / 2} ${size} ${size}">${glow}${rings}<g transform="rotate(${rot})" ${style}>${shape}</g></svg>`,
     });
   }
 
@@ -300,19 +331,23 @@
   // tanker is hidden, including ships whose type has not been received yet.
   function visible(v) { return !state.tankersOnly || v.cls === "Tanker"; }
 
+  // Ships keep arriving for a while after the page opens: re-frame each untouched map as they do (debounced)
+  const fitTimers = {};
+  function scheduleFit(z) { const m = maps[z]; if (!m || m._userMoved || performance.now() > 90_000) return; clearTimeout(fitTimers[z]); fitTimers[z] = setTimeout(() => { if (!m._userMoved) m._fit?.(); }, 700); }
   function upsertVessel(v) {
     state.vessels.set(v.mmsi, v);
     const z = v.zone;
     let mk = markers.get(v.mmsi);
     if (!z || !layers[z] || !visible(v)) { if (mk) { mk.m.remove(); mk.trail.remove(); markers.delete(v.mmsi); } return; }
     const key = iconKey(v);
-    const trailStyle = v.cls === "Tanker" ? { color: COLORS.Tanker, weight: 1.5, opacity: 0.55 } : { color: COLORS[v.cls] || COLORS.Unknown, weight: 1, opacity: 0.3 };
+    const trailStyle = v.cls === "Tanker" ? { color: COLORS.Tanker, weight: 2, opacity: 0.4, lineCap: "round", lineJoin: "round" } : { color: COLORS[v.cls] || COLORS.Unknown, weight: 1.2, opacity: 0.25, lineCap: "round", lineJoin: "round" };
     if (!mk) {
       mk = { key, m: L.marker([v.lat, v.lon], { icon: vesselIcon(v), zIndexOffset: v.cls === "Tanker" ? 1000 : 0 }).bindPopup(() => popup(state.vessels.get(v.mmsi))),
              trail: L.polyline(v.track || [], trailStyle) };
       mk.m.addTo(layers[z]); mk.trail.addTo(layers[z]);
       bindLabel(mk, v);
       markers.set(v.mmsi, mk);
+      scheduleFit(z);
     } else {
       mk.m.setLatLng([v.lat, v.lon]);
       mk.trail.setLatLngs(v.track || []);
@@ -362,7 +397,7 @@
       el.innerHTML = `<b>${s.vessels}</b> ships · <b>${s.tankers}</b> confirmed tankers` +
         (s.typePending ? ` · <span class="pending">${s.typePending} type pending</span>` : "") +
         flag(s.dark, "dark", "#e5484d", "ais-dark") + flag(s.sanctioned, "sanctioned", RING.sanctioned, "sanctioned-vessel") + flag(s.sts, "ship-to-ship", RING.sts, "sts-transfer") + flag(s.spoofed, "GPS jump", "#b45309", "gps-jump") +
-        (s.vessels <= 3 && state.status.ais?.mode === "live" ? ` <span class="muted">· free AIS has almost no receivers here (see Live map)</span>` : "");
+        (s.vessels <= 3 && state.status.ais?.mode === "live" ? ` <span class="muted">· free AIS has few receivers here (try More ships)</span>` : "");
       el.title = `This terminal's own AIS data for this zone (free terrestrial receivers only):\n` +
         `All ships: ${s.vessels}\nConfirmed tankers: ${s.tankers} (${s.tankersMoving} moving, avg ${s.avgTankerSpeed ?? "–"} kn)\n` +
         `Type pending: ${s.typePending ?? 0} — ships send their type only every ~6 min and only if a receiver hears it, so some of these may be tankers\n` +
@@ -374,7 +409,7 @@
       const liveOn = panel.querySelector(".livemap-btn")?.classList.contains("on");
       if (s.vessels === 0 && state.status.ais?.mode === "live" && !liveOn) {
         if (!ov) { ov = document.createElement("div"); ov.className = "map-empty"; maps.append(ov); }
-        ov.innerHTML = `<b>No ships received here right now</b><span>This map uses free AIS shore receivers, and there are few near ${ZNAME[z]}. Ships are almost certainly there; they just are not being heard.</span><button class="me-live">Open the Live map</button>`;
+        ov.innerHTML = `<b>No ships received here right now</b><span>This map uses free AIS shore receivers, and there are few near ${ZNAME[z]}. Ships are almost certainly there; they just are not being heard.</span><button class="me-live">Show more ships (VesselFinder)</button>`;
       } else ov?.remove();
     }
     // Ship counts on every zone tab, so it's obvious where the ships are
@@ -695,6 +730,9 @@
       state.zones = s.zones; initMaps(s.zones); applyViewPrefs();
       state.vessels.clear(); for (const [m, mk] of markers) { mk.m.remove(); mk.trail.remove(); } markers.clear();
       s.vessels.forEach(upsertVessel);
+      // Frame each waterway together with its ships, again once the layout has settled
+      const refit = () => { for (const m of Object.values(maps)) if (!m._userMoved) { m.invalidateSize({ animate: false }); m._fit?.(); } };
+      refit(); setTimeout(refit, 400); setTimeout(refit, 2500);
       state.official = s.official || []; renderOfficial();
       state.alerts = s.alerts; state.news = s.news; state.social = s.social; state.prices = s.prices;
       state.analyst = s.analyst; state.status = s.status; state.curve = s.curve; state.desk = s.desk;

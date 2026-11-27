@@ -260,12 +260,13 @@ ol.trace code { background: var(--panel-2); color: var(--text); border-radius: 4
 
 /* ---- own map: light nautical chart, white chrome ---- */
 .leaflet-container { font: 11px var(--ui);
-  background: #dceaf3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20'%3E%3Ctext x='80' y='14' fill='%237b887f' font-family='Inter,Segoe UI,Arial' font-size='12' text-anchor='middle'%3ELoading map%E2%80%A6%3C/text%3E%3C/svg%3E") center no-repeat; }
+  background: #cde9e2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20'%3E%3Ctext x='80' y='14' fill='%237b887f' font-family='Inter,Segoe UI,Arial' font-size='12' text-anchor='middle'%3ELoading map%E2%80%A6%3C/text%3E%3C/svg%3E") center no-repeat; }
 .leaflet-tile.base-ocean, .base-ocean img { filter: saturate(.85) brightness(1.03); }
 .base-labels { opacity: .85; }
 .vessel svg { overflow: visible; }
-.vessel.tanker svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
-.vessel.incident svg { filter: drop-shadow(0 0 4px rgba(229, 72, 77, .9)); }
+.vessel svg { filter: drop-shadow(0 1px 1.5px rgba(15, 40, 30, .35)); }
+.vessel.tanker svg { filter: drop-shadow(0 1px 2px rgba(120, 70, 0, .35)); }
+.vessel.incident svg { filter: drop-shadow(0 0 5px rgba(239, 68, 68, .9)); }
 .leaflet-tooltip.focus-label { background: rgba(255, 255, 255, .92); border: 1px solid #9be0c0; color: var(--accent-ink); font: 600 10px var(--ui); letter-spacing: .4px;
   text-transform: uppercase; padding: 2px 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); border-radius: 999px; }
 .leaflet-tooltip.focus-label::before { display: none; }
