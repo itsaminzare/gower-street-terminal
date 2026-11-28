@@ -62,10 +62,10 @@
   addEventListener("scroll", hide, true);
   // Phones: tap an ⓘ to read its explanation
   document.addEventListener("click", (e) => {
-    const i = e.target.closest(".info"); if (!i) { if (!e.target.closest(".tipbox")) hide(); return; }
+    const i = e.target.closest(".info-i"); if (!i) { if (!e.target.closest(".tipbox")) hide(); return; }
     e.preventDefault(); e.stopPropagation(); cur === i ? hide() : show(i);
   }, true);
 
   // An ⓘ marker with an explanation, for use in rendered HTML
-  G.info = (text) => `<span class="info" tabindex="0" data-tip="${String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" aria-label="What is this?">i</span>`;
+  G.info = (text) => `<span class="info-i" tabindex="0" data-tip="${String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" aria-label="What is this?">i</span>`;
 })();

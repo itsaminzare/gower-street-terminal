@@ -131,9 +131,9 @@ body[data-view="news"] .item .title { font-size: 15px; }
 /* explanation bubble (help.js) and the small "i" marker */
 .tipbox { position: fixed; z-index: 9000; max-width: 320px; padding: 9px 12px; border-radius: 12px; background: #0c1a13; color: #ecfdf5;
   font: 500 12.5px/1.5 var(--ui); box-shadow: 0 12px 34px rgba(0, 0, 0, .25); pointer-events: none; }
-.info { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%; background: var(--accent-soft);
+.info-i { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%; background: var(--accent-soft);
   color: var(--accent-ink); font: 700 10px/1 var(--ui); cursor: help; vertical-align: 1px; }
-[data-tip]:not(.info):not(button):not(.tick):not(.rk-tile) { cursor: help; }
+[data-tip]:not(.info-i):not(button):not(.tick):not(.rk-tile) { cursor: help; }
 
 /* page header: ? button and the page tip */
 #tip-btn { width: 26px; height: 26px; padding: 0; border-radius: 50%; font: 700 13px var(--ui); color: var(--accent-ink); border-color: #b5e8cf; background: rgba(255, 255, 255, .8); flex-shrink: 0; }
